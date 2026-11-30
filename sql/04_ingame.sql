@@ -1,10 +1,5 @@
--- Oyun içi veriler: oturum, inceleme, başarım, eşya ve pazar ilanı.
 SET search_path = gamevault;
 
--- Oyun oturumu zayıf varlık, sahibi lisans.
--- ended_at boşsa oturum hâlâ açık.
--- Aynı lisansın iki oturumu zamanda çakışamaz (exclusion constraint),
--- açık oturum da en fazla bir tane olabilir (partial unique index).
 CREATE TABLE play_session (
     license_id bigint      NOT NULL REFERENCES license,
     started_at timestamptz NOT NULL,
@@ -16,9 +11,6 @@ CREATE TABLE play_session (
 );
 CREATE UNIQUE INDEX ux_session_one_open ON play_session (license_id) WHERE ended_at IS NULL;
 
--- İnceleme lisansa bağlı, yani oyunu almayan inceleme yazamaz.
--- license_id UNIQUE: bir lisansa bir inceleme.
--- playtime_min yazıldığı andaki oynama süresi, trigger dolduruyor.
 CREATE TABLE review (
     review_id    bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     license_id   bigint      NOT NULL UNIQUE REFERENCES license,
@@ -28,7 +20,6 @@ CREATE TABLE review (
     written_at   timestamptz NOT NULL DEFAULT now()
 );
 
--- Başarım zayıf varlık, sahibi oyun. Her oyunun başarımları 1, 2, 3 diye numaralanıyor.
 CREATE TABLE achievement (
     product_id bigint   NOT NULL REFERENCES game ON DELETE CASCADE,
     ach_no     smallint NOT NULL CHECK (ach_no > 0),
@@ -36,7 +27,6 @@ CREATE TABLE achievement (
     PRIMARY KEY (product_id, ach_no)
 );
 
--- Hangi lisans hangi başarımı açtı (M:N).
 CREATE TABLE unlock (
     license_id  bigint      NOT NULL REFERENCES license,
     product_id  bigint      NOT NULL,
@@ -46,8 +36,6 @@ CREATE TABLE unlock (
     FOREIGN KEY (product_id, ach_no) REFERENCES achievement
 );
 
--- Eşya tanımı (örneğin "Altın Kılıç") zayıf varlık, sahibi oyun.
--- marketable false ise pazarda satılamaz.
 CREATE TABLE item_def (
     product_id bigint   NOT NULL REFERENCES game ON DELETE CASCADE,
     def_no     smallint NOT NULL CHECK (def_no > 0),
@@ -57,7 +45,6 @@ CREATE TABLE item_def (
     PRIMARY KEY (product_id, def_no)
 );
 
--- Bir kullanıcının elindeki somut eşya. tradable_after'dan önce satılamaz.
 CREATE TABLE item (
     item_id        bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     owner_id       bigint      NOT NULL REFERENCES app_user,
@@ -67,10 +54,6 @@ CREATE TABLE item (
     FOREIGN KEY (product_id, def_no) REFERENCES item_def
 );
 
--- Pazar ilanı. Projenin eşzamanlılık testlerinin merkezi bu tablo.
--- Satıldıysa buyer_id ve sold_at dolu olmak zorunda, satılmadıysa ikisi de boş.
--- Kimse kendi ilanını alamaz.
--- "Bir eşyanın tek aktif ilanı olur" kuralı index dosyasında.
 CREATE TABLE listing (
     listing_id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     item_id    bigint        NOT NULL REFERENCES item,
@@ -84,8 +67,6 @@ CREATE TABLE listing (
     CONSTRAINT ck_listing_not_self    CHECK (buyer_id <> seller_id)
 );
 
--- EER'de yok, sadece test için. T2'de 50 kişi aynı ilanı almaya çalışırken
--- her denemenin sonucu buraya yazılıyor, sonra kaç tanesi başardı diye sayıyoruz.
 CREATE TABLE market_attempt (
     attempt_id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     listing_id bigint      NOT NULL,

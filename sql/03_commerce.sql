@@ -1,7 +1,5 @@
--- Ticaret: ürün anahtarı, istek listesi, sepet, sipariş, lisans ve iade.
 SET search_path = gamevault;
 
--- Mağaza dışında satılan anahtarlar. Format: ABCDE-12345-XYZ99
 CREATE TABLE product_key (
     key_code     text        PRIMARY KEY CHECK (key_code ~ '^[A-Z0-9]{5}-[A-Z0-9]{5}-[A-Z0-9]{5}$'),
     product_id   bigint      NOT NULL REFERENCES product,
@@ -9,8 +7,6 @@ CREATE TABLE product_key (
     generated_at timestamptz NOT NULL DEFAULT now()
 );
 
--- İstek listesi ve sepet ikisi de kullanıcı ile ürün arasında M:N.
--- PK (user_id, product_id) olduğu için aynı ürün iki kez eklenemiyor.
 CREATE TABLE wishlist (
     user_id    bigint      NOT NULL REFERENCES app_user,
     product_id bigint      NOT NULL REFERENCES product,
@@ -25,8 +21,6 @@ CREATE TABLE cart_item (
     PRIMARY KEY (user_id, product_id)
 );
 
--- "order" ayrılmış kelime, tablo adı orders.
--- Siparişin toplamı saklanmıyor, satırlardan view ile hesaplanıyor.
 CREATE TABLE orders (
     order_id   bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     user_id    bigint      NOT NULL REFERENCES app_user,
@@ -34,11 +28,6 @@ CREATE TABLE orders (
     status     text        NOT NULL DEFAULT 'paid' CHECK (status IN ('paid','partially_refunded','refunded'))
 );
 
--- Sipariş satırı zayıf varlık: sipariş olmadan var olamaz.
--- Anahtarı (order_id, line_no), yani sahibinin anahtarı + kendi kısmi anahtarı.
--- unit_price satın alındığı günkü fiyat. Ürünün fiyatı sonradan değişse de
--- bu değişmemeli, o yüzden tekrar sayılmaz ve 3NF'i bozmaz.
--- gift_to doluysa ürün başkasına hediye edilmiş demek.
 CREATE TABLE order_line (
     order_id   bigint        NOT NULL REFERENCES orders ON DELETE CASCADE,
     line_no    smallint      NOT NULL CHECK (line_no > 0),
@@ -48,11 +37,6 @@ CREATE TABLE order_line (
     PRIMARY KEY (order_id, line_no)
 );
 
--- Lisans = kullanıcının ürüne sahip olması.
--- İki yoldan gelir: ya bir sipariş satırından ya da bir anahtardan.
--- num_nonnulls(...) = 1 ikisinden tam olarak birinin dolu olmasını zorluyor.
--- key_code UNIQUE olduğu için bir anahtarla sadece bir lisans açılabiliyor.
--- "Kullanıcı başına ürün başına tek aktif lisans" kuralı index dosyasında.
 CREATE TABLE license (
     license_id  bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     user_id     bigint      NOT NULL REFERENCES app_user,
@@ -67,7 +51,6 @@ CREATE TABLE license (
     CONSTRAINT ck_license_line_pair  CHECK ((order_id IS NULL) = (line_no IS NULL))
 );
 
--- İade talebi. Bekliyorsa admin ve karar zamanı boş, karar verildiyse ikisi de dolu.
 CREATE TABLE refund_req (
     refund_id    bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     order_id     bigint      NOT NULL,

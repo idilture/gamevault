@@ -1,5 +1,3 @@
--- GameVault'u sıfırdan kurar.
--- Kullanım:  psql -U postgres -d gamevault -f run_all.sql
 \set ON_ERROR_STOP on
 \set QUIET on
 \pset pager off
@@ -11,5 +9,7 @@ SET client_min_messages = warning;
 \i sql/02_products.sql
 \i sql/03_commerce.sql
 \i sql/04_ingame.sql
+\i sql/05_wallet.sql
+\i sql/06_indexes.sql
 
 \echo '>> Kurulum tamam'
