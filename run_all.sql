@@ -22,4 +22,9 @@ SET client_min_messages = warning;
 \i sql/22_api_publisher.sql
 \i sql/23_api_admin.sql
 
+\echo '>> View, rapor ve güvenlik'
+\i sql/30_views.sql
+\i sql/31_reports.sql
+\i sql/40_security.sql
+
 \echo '>> Kurulum tamam'
