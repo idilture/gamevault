@@ -98,8 +98,8 @@ BEGIN
     IF NOT EXISTS (SELECT 1 FROM gamevault.product WHERE product_id = v_id) THEN
         RETURN NULL;
     END IF;
-    IF NOT ((v_type = 'game'   AND EXISTS (SELECT 1 FROM gamevault.game   WHERE product_id = v_id)) OR
-            (v_type = 'dlc'    AND EXISTS (SELECT 1 FROM gamevault.dlc    WHERE product_id = v_id)) OR
+    IF NOT ((v_type = 'game' AND EXISTS (SELECT 1 FROM gamevault.game WHERE product_id = v_id)) OR
+            (v_type = 'dlc' AND EXISTS (SELECT 1 FROM gamevault.dlc WHERE product_id = v_id)) OR
             (v_type = 'bundle' AND EXISTS (SELECT 1 FROM gamevault.bundle WHERE product_id = v_id))) THEN
         RAISE EXCEPTION 'product % (%) has no row in its subclass table (total specialization)', v_id, v_type
             USING ERRCODE = 'GV016';

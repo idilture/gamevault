@@ -95,10 +95,10 @@ RETURNS text
 LANGUAGE plpgsql STABLE AS $$
 DECLARE
     v_created timestamptz;
-    v_gift    bigint;
-    v_active  int;
-    v_total   int;
-    v_play    int;
+    v_gift bigint;
+    v_active int;
+    v_total int;
+    v_play int;
 BEGIN
     SELECT o.created_at, ol.gift_to INTO v_created, v_gift
       FROM gamevault.order_line ol JOIN gamevault.orders o USING (order_id)

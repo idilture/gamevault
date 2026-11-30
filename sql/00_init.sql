@@ -6,16 +6,16 @@ CREATE EXTENSION IF NOT EXISTS btree_gist WITH SCHEMA public;
 SET search_path = gamevault, public;
 
 CREATE TABLE settings (
-    key   text    PRIMARY KEY,
+    key text PRIMARY KEY,
     value numeric NOT NULL
 );
 
 INSERT INTO settings (key, value) VALUES
-    ('platform_cut_pct',        30),
-    ('refund_max_days',         14),
+    ('platform_cut_pct', 30),
+    ('refund_max_days', 14),
     ('refund_max_playtime_min', 120),
-    ('market_min_price',        0.03),
-    ('topup_max',               1000);
+    ('market_min_price', 0.03),
+    ('topup_max', 1000);
 
 CREATE FUNCTION setting(p_key text) RETURNS numeric
 LANGUAGE plpgsql STABLE AS $$

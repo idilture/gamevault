@@ -16,4 +16,10 @@ SET client_min_messages = warning;
 \i sql/10_helpers.sql
 \i sql/11_triggers.sql
 
+\echo '>> API'
+\i sql/20_api_player.sql
+\i sql/21_api_market.sql
+\i sql/22_api_publisher.sql
+\i sql/23_api_admin.sql
+
 \echo '>> Kurulum tamam'
