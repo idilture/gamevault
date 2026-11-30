@@ -12,4 +12,8 @@ SET client_min_messages = warning;
 \i sql/05_wallet.sql
 \i sql/06_indexes.sql
 
+\echo '>> Yardımcılar ve trigger''lar'
+\i sql/10_helpers.sql
+\i sql/11_triggers.sql
+
 \echo '>> Kurulum tamam'
