@@ -8,5 +8,6 @@ SET client_min_messages = warning;
 \echo '>> Şema'
 \i sql/00_init.sql
 \i sql/01_accounts.sql
+\i sql/02_products.sql
 
 \echo '>> Kurulum tamam'
