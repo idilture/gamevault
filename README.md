@@ -84,3 +84,60 @@ psql -U postgres -d gamevault -f export_dataset.sql
 ```
 
 Dosyalar `data/export/` klasörüne yazılır (yaklaşık 18 MB, her kurulumda yeniden üretilebildiği için git'e eklenmiyor).
+
+## Testler
+
+Testlerin hepsi `tests/` klasöründe ve kurulumdan sonra çalıştırılıyor. Birim testleri ve T5, T6, güvenlik testi sonunda `ROLLBACK` yapıyor, veritabanını değiştirmiyor.
+
+```bash
+psql -U postgres -d gamevault -f tests/run_unit_tests.sql
+```
+
+140 birim testi (şema, cüzdan, sepet, anahtar, oturum, pazar, iade, ban, giriş) kendi küçük verisini kuruyor ve PASS/FAIL tablosu basıyor.
+
+| Test | Ne gösteriyor | Nasıl çalışır |
+|---|---|---|
+| T1 | Aynı ilanı iki kişi alamaz | `t1_setup.sql`, sonra iki terminalde aynı anda `t1_session_a.sql` ve `t1_session_b.sql`. B, A'yı bekler ve GV010 alır |
+| T2 | 50 istemci aynı ilanı alır, sadece biri başarır | `t2_setup.sql`, iki `pgbench` komutu, `t2_report.sql` |
+| T3 | Aynı bakiye iki kez harcanamaz (50 TL, iki 40 TL'lik alım) | `t1_setup.sql`, sonra aynı anda `t3_session_a.sql` ve `t3_session_b.sql`. B GV002 alır, bakiye 10 TL kalır |
+| T4 | Defter tutarlı, para korunuyor | `t4_ledger_check.sql` |
+| T5 | İade kuralları (14 gün, 120 dakika) | `t5_refund.sql` |
+| T6 | İkinci lisans, kullanılmış anahtar, lisanssız inceleme | `t6_constraints.sql` |
+| T7 | GIN index'li ve index'siz arama | `t7_search_index.sql` |
+| Güvenlik | Oyuncu rolü tablolara ve şifre özetlerine erişemez, sadece API'yi çağırır | `security_check.sql` |
+
+T2 komutları:
+
+```bash
+pgbench -U postgres -n -c 50 -j 50 -t 1 -f tests/t2_pgbench_lock.sql gamevault
+pgbench -U postgres -n -c 50 -j 50 -t 1 --max-tries=10 -f tests/t2_pgbench_ssi.sql gamevault
+```
+
+İki yöntem de aynı sonucu veriyor: 1 satış, 49 GV010. Kilit yönteminde (A) istemciler sırayla bekliyor; SSI yönteminde (B) 49 transaction serialization hatası alıp pgbench tarafından yeniden deneniyor.
+
+## Hata kodları
+
+| Kod | Anlamı |
+|---|---|
+| GV001 | Kullanıcı banlı |
+| GV002 | Yetersiz bakiye |
+| GV003 | Sepet boş |
+| GV004 | Ürüne zaten sahip |
+| GV005 | Yaş sınırı |
+| GV006 | Hediye kuralı (arkadaş değil ya da kendine) |
+| GV007 | Anahtar geçersiz ya da kullanılmış |
+| GV008 | İade kuralı |
+| GV009 | Yayıncıya ödenecek tutar yok |
+| GV010 | İlan aktif değil |
+| GV011 | Pazar kuralı (sahiplik, fiyat, kendi ilanı) |
+| GV012 | Aktif lisans gerekiyor |
+| GV013 | DLC için ana oyun gerekiyor |
+| GV014 | Yetki yok (başka yayıncının ürünü, admin değil) |
+| GV015 | Defter kuralı (append-only, sıfır toplamlı transfer) |
+| GV016 | Ürün özelleştirme kuralı (alt sınıf, paket içeriği) |
+| GV017 | Oyun oturumu kuralı |
+| GV018 | Arkadaşlık kuralı |
+| GV019 | Geçersiz değer (tutar, şifre uzunluğu vb.) |
+| GV020 | SSI yöntemi SERIALIZABLE dışında çağrıldı |
+| GV021 | İnceleme zaten yazılmış |
+| GV022 | Kullanıcı adı/e-posta ya da şifre yanlış |
