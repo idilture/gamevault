@@ -30,10 +30,10 @@ psql -U postgres -d gamevault -v noseed=1 -f run_all.sql
 ## Menü
 
 ```bash
-psql -U postgres -d gamevault -f menu/menu.sql
+psql -U postgres -d gamevault -f menu/menu.sql 2>/dev/null
 ```
 
-Menü sadece psql komutlarıyla (`\prompt`, `\echo`, `\if`, `\gset`, `\ir`) yazıldı. Açılışta giriş ve kayıt ekranı var. Şifreler `pgcrypto` ile bcrypt hash'i olarak saklanıyor, menüde yazılırken ekranda görünmüyor. Giriş fonksiyonları (`login_user`, `login_publisher`, `login_admin`) yanlış kullanıcı adında da yanlış şifrede de aynı hatayı veriyor; banlı kullanıcı giriş yapamıyor. Bir kural ihlal edilirse hata kodu (örneğin `GV002: insufficient funds`) gösteriliyor ve menü devam ediyor.
+Menü sadece psql komutlarıyla (`\prompt`, `\echo`, `\if`, `\gset`, `\ir`) yazıldı. Açılışta giriş ve kayıt ekranı var. Şifreler `pgcrypto` ile bcrypt hash'i olarak saklanıyor, menüde yazılırken ekranda görünmüyor. Giriş fonksiyonları (`login_user`, `login_publisher`, `login_admin`) yanlış kullanıcı adında da yanlış şifrede de aynı hatayı veriyor; banlı kullanıcı giriş yapamıyor. Her girdi yazıldığı anda `input_problem` fonksiyonuyla kontrol ediliyor (kullanıcı adı alınmış mı, tarih geçerli mi, ürün senin mi...); yanlışsa sebebi yazılıp aynı soru tekrar soruluyor, boş bırakılırsa işlemden vazgeçiliyor. Bir kural yine de ihlal edilirse `error_text` hata kodunu Türkçe mesaja çeviriyor (örneğin GV002 → "Bakiye yetersiz.") ve menü devam ediyor. `2>/dev/null` psql'in kendi İngilizce hata satırlarını gizliyor; mesajlar menüde zaten Türkçe gösteriliyor.
 
 Demo hesaplar:
 

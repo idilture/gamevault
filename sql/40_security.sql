@@ -77,3 +77,6 @@ GRANT EXECUTE ON FUNCTION
     pay_publisher(bigint, bigint), refresh_reports(),
     login_admin(text, text)
    TO gv_admin;
+
+GRANT EXECUTE ON FUNCTION input_problem(text, text, bigint), error_text(text, text)
+   TO gv_player, gv_publisher, gv_admin;
