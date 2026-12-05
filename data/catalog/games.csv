@@ -1,0 +1,56 @@
+title,publisher,developers,release_date,base_price,age_rating,platforms,tags
+Stardew Valley,ConcernedApe,ConcernedApe,2016-02-26,149.00,7,windows;macos;linux,Farming Sim;Life Sim;Cozy;Pixel Graphics;Co-op;Indie
+Disney Dreamlight Valley,Gameloft,Gameloft,2023-12-05,399.00,3,windows;macos,Life Sim;Cozy;Adventure;Farming Sim;Casual
+The Sims 4,Electronic Arts,Maxis,2014-09-02,0.00,12,windows;macos,Life Sim;Simulation;Sandbox;Casual
+Coral Island,Humble Games,Stairway Games,2023-11-14,329.00,3,windows,Farming Sim;Life Sim;Cozy;Indie
+Sun Haven,Pixel Sprout Studios,Pixel Sprout Studios,2023-03-10,249.00,7,windows;macos,Farming Sim;RPG;Cozy;Pixel Graphics;Co-op
+My Time at Portia,Team17,Pathea Games,2019-01-15,229.00,7,windows;macos,Life Sim;RPG;Building;Cozy
+My Time at Sandrock,Focus Entertainment,Pathea Games,2023-11-02,429.00,7,windows,Life Sim;RPG;Building;Co-op
+Ooblets,Glumberland,Glumberland,2022-09-01,199.00,3,windows,Farming Sim;Cozy;Casual;Indie
+Fae Farm,Phoenix Labs,Phoenix Labs,2023-09-08,449.00,7,windows,Farming Sim;Cozy;Co-op;Fantasy
+Spiritfarer,Thunder Lotus Games,Thunder Lotus Games,2020-08-18,249.00,7,windows;macos;linux,Cozy;Story Rich;Adventure;Indie
+Unpacking,Humble Games,Witch Beam,2021-11-02,169.00,3,windows;macos;linux,Puzzle;Cozy;Casual;Indie
+A Short Hike,adamgryu,adamgryu,2019-07-30,79.00,3,windows;macos;linux,Exploration;Cozy;Adventure;Pixel Graphics
+Slime Rancher,Monomi Park,Monomi Park,2017-08-01,199.00,3,windows;macos;linux,Farming Sim;Casual;Sandbox;Exploration
+Terraria,Re-Logic,Re-Logic,2011-05-16,99.00,12,windows;macos;linux,Sandbox;Survival;Pixel Graphics;Co-op;Building
+Hades,Supergiant Games,Supergiant Games,2020-09-17,249.00,12,windows;macos,Roguelike;Action;Indie;Fantasy
+Hollow Knight,Team Cherry,Team Cherry,2017-02-24,99.00,7,windows;macos;linux,Platformer;Action;Indie;Exploration
+Celeste,Maddy Makes Games,Maddy Makes Games,2018-01-25,99.00,7,windows;macos;linux,Platformer;Pixel Graphics;Indie;Story Rich
+Among Us,Innersloth,Innersloth,2018-11-16,49.00,7,windows,Multiplayer;Casual;Sci-fi
+Portal 2,Valve,Valve,2011-04-18,99.00,12,windows;macos;linux,Puzzle;Co-op;Story Rich;Sci-fi
+Half-Life 2,Valve,Valve,2004-11-16,99.00,16,windows;macos;linux,Shooter;Story Rich;Sci-fi;Action
+Counter-Strike 2,Valve,Valve,2023-09-27,0.00,18,windows;linux,Shooter;Multiplayer;Action
+Dota 2,Valve,Valve,2013-07-09,0.00,12,windows;macos;linux,Strategy;Multiplayer;Fantasy
+The Witcher 3: Wild Hunt,CD PROJEKT RED,CD PROJEKT RED,2015-05-18,299.00,18,windows,RPG;Open World;Fantasy;Story Rich
+Cyberpunk 2077,CD PROJEKT RED,CD PROJEKT RED,2020-12-10,699.00,18,windows,RPG;Open World;Sci-fi;Action
+Baldur's Gate 3,Larian Studios,Larian Studios,2023-08-03,899.00,18,windows;macos,RPG;Turn-Based;Fantasy;Co-op;Story Rich
+Elden Ring,Bandai Namco Entertainment,FromSoftware,2022-02-25,899.00,16,windows,RPG;Open World;Fantasy;Action
+Red Dead Redemption 2,Rockstar Games,Rockstar Games,2019-12-05,999.00,18,windows,Open World;Action;Story Rich;Adventure
+Grand Theft Auto V,Rockstar Games,Rockstar Games,2015-04-14,499.00,18,windows,Open World;Action;Multiplayer
+It Takes Two,Electronic Arts,Hazelight Studios,2021-03-26,499.00,12,windows,Co-op;Adventure;Platformer;Story Rich
+Lethal Company,Zeekerss,Zeekerss,2023-10-23,99.00,16,windows,Horror;Co-op;Multiplayer;Indie
+Phasmophobia,Kinetic Games,Kinetic Games,2020-09-18,199.00,16,windows,Horror;Co-op;Multiplayer
+Valheim,Coffee Stain Publishing,Iron Gate,2021-02-02,229.00,12,windows;linux,Survival;Open World;Co-op;Building
+Satisfactory,Coffee Stain Publishing,Coffee Stain Studios,2024-09-10,499.00,7,windows,Building;Sandbox;Co-op;Sci-fi
+Cities: Skylines,Paradox Interactive,Colossal Order,2015-03-10,299.00,3,windows;macos;linux,Simulation;Building;Strategy
+Euro Truck Simulator 2,SCS Software,SCS Software,2012-10-18,199.00,3,windows;macos;linux,Simulation;Racing;Exploration
+Rocket League,Psyonix,Psyonix,2015-07-07,0.00,3,windows,Sports;Racing;Multiplayer
+Undertale,tobyfox,tobyfox,2015-09-15,99.00,12,windows;macos;linux,RPG;Pixel Graphics;Story Rich;Indie
+Planet Coaster,Frontier Developments,Frontier Developments,2016-11-17,299.00,3,windows,Simulation;Building;Sandbox
+Planet Zoo,Frontier Developments,Frontier Developments,2019-11-05,399.00,3,windows,Simulation;Building;Sandbox
+Cult of the Lamb,Devolver Digital,Massive Monster,2022-08-11,249.00,16,windows;macos,Roguelike;Action;Building;Indie
+Don't Starve Together,Klei Entertainment,Klei Entertainment,2016-04-21,129.00,12,windows;macos;linux,Survival;Co-op;Sandbox
+Oxygen Not Included,Klei Entertainment,Klei Entertainment,2019-07-30,199.00,7,windows;macos;linux,Simulation;Building;Survival
+RimWorld,Ludeon Studios,Ludeon Studios,2018-10-17,349.00,16,windows;macos;linux,Simulation;Building;Survival;Strategy
+Factorio,Wube Software,Wube Software,2020-08-14,349.00,7,windows;macos;linux,Building;Strategy;Sandbox
+Subnautica,Unknown Worlds Entertainment,Unknown Worlds Entertainment,2018-01-23,299.00,7,windows;macos,Survival;Open World;Exploration
+No Man's Sky,Hello Games,Hello Games,2016-08-12,599.00,7,windows;macos,Exploration;Survival;Sci-fi;Multiplayer
+Hogwarts Legacy,Warner Bros. Games,Avalanche Software,2023-02-10,899.00,16,windows,RPG;Open World;Fantasy;Adventure
+Overcooked! 2,Team17,Ghost Town Games,2018-08-07,199.00,3,windows;macos;linux,Co-op;Casual;Multiplayer
+Dead by Daylight,Behaviour Interactive,Behaviour Interactive,2016-06-14,299.00,18,windows,Horror;Multiplayer;Survival
+Dave the Diver,MINTROCKET,MINTROCKET,2023-06-28,299.00,12,windows;macos,Adventure;Pixel Graphics;Casual;Indie
+Disco Elysium,ZA/UM,ZA/UM,2019-10-15,349.00,18,windows;macos,RPG;Story Rich;Indie
+Ori and the Will of the Wisps,Xbox Game Studios,Moon Studios,2020-03-11,199.00,7,windows,Platformer;Adventure;Story Rich
+Stray,Annapurna Interactive,BlueTwelve Studio,2022-07-19,299.00,12,windows,Adventure;Exploration;Sci-fi
+Firewatch,Panic,Campo Santo,2016-02-09,149.00,16,windows;macos;linux,Exploration;Story Rich;Adventure
+Graveyard Keeper,tinyBuild,Lazy Bear Games,2018-08-15,199.00,16,windows;macos;linux,Farming Sim;Pixel Graphics;Building;RPG

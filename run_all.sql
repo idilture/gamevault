@@ -27,4 +27,18 @@ SET client_min_messages = warning;
 \i sql/31_reports.sql
 \i sql/40_security.sql
 
-\echo '>> Kurulum tamam'
+\echo '>> Dataset: katalog CSV'
+\i sql/50_load_catalog.sql
+
+\if :{?noseed}
+    \echo '>> Kullanıcı ve hareket verisi atlandı (noseed)'
+\else
+    \echo '>> Dataset: kullanıcı ve hareket verisi (birkaç dakika sürer)'
+    \timing on
+    \i sql/51_generate.sql
+    \timing off
+\endif
+
+\echo '>> Kurulum tamam. Defter kontrolü (ikisi de 0 olmalı):'
+SELECT (SELECT count(*) FROM gamevault.v_ledger_check) AS ledger_mismatches,
+       (SELECT count(*) FROM gamevault.v_transfer_check) AS transfer_mismatches;

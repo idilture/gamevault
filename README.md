@@ -20,3 +20,50 @@ PostgreSQL 16 veya üstü gerekiyor.
 createdb -U postgres gamevault
 psql -U postgres -d gamevault -f run_all.sql
 ```
+
+Kurulum yaklaşık 3 dakika sürüyor. Sonunda iki defter kontrolü de `0` yazmalı. Sadece şema ve katalog için (birkaç saniye):
+
+```bash
+psql -U postgres -d gamevault -v noseed=1 -f run_all.sql
+```
+
+## Dataset
+
+Dataset'i kendimiz oluşturduk, iki parçadan oluşuyor.
+
+**1. Katalog (`data/catalog/`, elle hazırlandı).** CSV dosyaları `\copy` ile okunuyor ve tablolara doğrudan değil API fonksiyonlarıyla ekleniyor, böylece bütün kurallar veriye de uygulanıyor.
+
+| Dosya | Satır | İçerik |
+|---|---|---|
+| `games.csv` | 55 | Oyunlar (Stardew Valley, Disney Dreamlight Valley, Coral Island, Hades…), yayıncı, geliştirici, etiket, platform |
+| `dlcs.csv` | 17 | Ek paketler ve ana oyunları |
+| `bundles.csv` | 9 | Paketler ve içerikleri |
+| `companies.csv` | 60 | Şirketler (geliştirici, yayıncı ya da ikisi birden) |
+| `tags.csv` | 29 | Etiketler |
+| `achievements.csv` | 41 | Başarımlar (listede olmayan oyunlara 5 genel başarım eklenir) |
+| `items.csv` | 34 | Oyun içi eşyalar |
+| `admins.csv` | 3 | Yöneticiler |
+
+Fiyatlar GameVault'un kendi TL fiyatlarıdır.
+
+**2. Kullanıcı ve hareket verisi (`sql/51_generate.sql`, SQL ile üretildi).** `setseed` ile her kurulumda aynı veri çıkar. Üretim sadece function'larla yapılıyor; 50 000 sipariş denemesi `\gexec` ile 2 000'lik parçalara bölünüp her parça ayrı transaction'da çalışıyor. Yaş sınırı, yetersiz bakiye gibi kurallara takılan denemeler atlanıyor.
+
+| Tablo | Satır (yaklaşık) |
+|---|---|
+| app_user | 5 000 (%8'i 18 yaş altı, 50'si banlı) |
+| orders / order_line | 45 000 / 59 000 |
+| license | 62 000 |
+| wallet_tx | 113 000 |
+| play_session / unlock / review | 60 000 / 26 000 / 7 000 |
+| item / listing | 5 000 / 3 000 |
+| refund_req | 300 |
+
+İlk kullanıcı `idil`. Stardew Valley ve Disney Dreamlight Valley'e sahip, oynama geçmişi ve incelemeleri var; demo için kullanılabilir.
+
+Üretilen verinin tamamını CSV olarak dışa aktarmak için:
+
+```bash
+psql -U postgres -d gamevault -f export_dataset.sql
+```
+
+Dosyalar `data/export/` klasörüne yazılır (yaklaşık 18 MB, her kurulumda yeniden üretilebildiği için git'e eklenmiyor).

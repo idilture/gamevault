@@ -1,0 +1,61 @@
+name,country,is_developer,studio_size,is_publisher,market_fee_pct
+ConcernedApe,US,true,1,true,5
+Gameloft,FR,true,3600,true,10
+Electronic Arts,US,false,,true,15
+Maxis,US,true,300,false,
+Humble Games,US,false,,true,10
+Stairway Games,ID,true,40,false,
+Pixel Sprout Studios,US,true,10,true,5
+Pathea Games,CN,true,150,false,
+Team17,GB,true,250,true,10
+Focus Entertainment,FR,false,,true,15
+Glumberland,US,true,4,true,5
+Phoenix Labs,CA,true,150,true,10
+Thunder Lotus Games,CA,true,50,true,10
+Witch Beam,AU,true,10,false,
+adamgryu,CA,true,1,true,5
+Monomi Park,US,true,30,true,10
+Re-Logic,US,true,20,true,10
+Supergiant Games,US,true,25,true,10
+Team Cherry,AU,true,4,true,5
+Maddy Makes Games,CA,true,10,true,5
+Innersloth,US,true,30,true,10
+Valve,US,true,350,true,15
+CD PROJEKT RED,PL,true,1200,true,15
+Larian Studios,BE,true,450,true,10
+Bandai Namco Entertainment,JP,false,,true,15
+FromSoftware,JP,true,400,false,
+Rockstar Games,US,true,2000,true,20
+Hazelight Studios,SE,true,80,false,
+Zeekerss,US,true,1,true,5
+Kinetic Games,GB,true,25,true,10
+Coffee Stain Publishing,SE,false,,true,10
+Iron Gate,SE,true,20,false,
+Coffee Stain Studios,SE,true,100,false,
+Paradox Interactive,SE,false,,true,15
+Colossal Order,FI,true,50,false,
+SCS Software,CZ,true,250,true,10
+Psyonix,US,true,150,true,15
+tobyfox,US,true,1,true,5
+Frontier Developments,GB,true,800,true,15
+Devolver Digital,US,false,,true,10
+Massive Monster,AU,true,30,false,
+Klei Entertainment,CA,true,100,true,10
+Ludeon Studios,CA,true,5,true,5
+Wube Software,CZ,true,30,true,10
+Unknown Worlds Entertainment,US,true,80,true,10
+Hello Games,GB,true,30,true,10
+Warner Bros. Games,US,false,,true,20
+Avalanche Software,US,true,250,false,
+Ghost Town Games,GB,true,5,false,
+Behaviour Interactive,CA,true,1000,true,15
+MINTROCKET,KR,true,50,true,10
+ZA/UM,GB,true,100,true,10
+Xbox Game Studios,US,false,,true,20
+Moon Studios,AT,true,80,false,
+Annapurna Interactive,US,false,,true,10
+BlueTwelve Studio,FR,true,20,false,
+Panic,US,false,,true,10
+Campo Santo,US,true,15,false,
+tinyBuild,US,false,,true,10
+Lazy Bear Games,CY,true,20,false,
