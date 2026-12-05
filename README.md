@@ -71,7 +71,7 @@ Fiyatlar GameVault'un kendi TL fiyatlarıdır.
 | orders / order_line | 45 000 / 59 000 |
 | license | 62 000 |
 | wallet_tx | 113 000 |
-| play_session / unlock / review | 60 000 / 26 000 / 7 000 |
+| play_session / unlock / review | 20 000 / 25 000 / 7 000 |
 | item / listing | 5 000 / 3 000 |
 | refund_req | 300 |
 
