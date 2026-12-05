@@ -27,6 +27,14 @@ Kurulum yaklaşık 3 dakika sürüyor. Sonunda iki defter kontrolü de `0` yazma
 psql -U postgres -d gamevault -v noseed=1 -f run_all.sql
 ```
 
+## Menü
+
+```bash
+psql -U postgres -d gamevault -f menu/menu.sql
+```
+
+Menü sadece psql komutlarıyla (`\prompt`, `\echo`, `\if`, `\gset`, `\ir`) yazıldı. Gerçek bir giriş yok: önce rol (oyuncu, yayıncı, admin), sonra kimlik numarası seçiliyor ve her işlem bu numarayla ilgili fonksiyona gönderiliyor. Bir kural ihlal edilirse hata kodu (örneğin `GV002: insufficient funds`) gösteriliyor ve menü devam ediyor.
+
 ## Dataset
 
 Dataset'i kendimiz oluşturduk, iki parçadan oluşuyor.
