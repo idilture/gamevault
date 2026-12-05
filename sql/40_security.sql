@@ -33,6 +33,7 @@ GRANT SELECT ON v_store, v_market, v_bundle_price, v_game_review_score, v_librar
    TO gv_player;
 GRANT EXECUTE ON FUNCTION
     register_user(text, text, date, char),
+    sign_up(text, text, date, char, text), login_user(text, text), change_password(bigint, text, text),
     top_up(bigint, numeric),
     add_to_wishlist(bigint, bigint), remove_from_wishlist(bigint, bigint),
     add_to_cart(bigint, bigint), remove_from_cart(bigint, bigint),
@@ -62,7 +63,8 @@ GRANT EXECUTE ON FUNCTION
     generate_keys(bigint, bigint, int),
     add_achievement(bigint, bigint, text),
     add_item_def(bigint, bigint, text, text, boolean),
-    grant_item(bigint, bigint, smallint)
+    grant_item(bigint, bigint, smallint),
+    login_publisher(text, text)
    TO gv_publisher;
 
 GRANT SELECT ON v_user, v_store, v_market, v_order_total, v_license_playtime, v_library,
@@ -72,5 +74,6 @@ GRANT SELECT ON v_user, v_store, v_market, v_order_total, v_license_playtime, v_
 GRANT EXECUTE ON FUNCTION
     approve_refund(bigint, bigint), reject_refund(bigint, bigint),
     ban_user(bigint, bigint), unban_user(bigint, bigint),
-    pay_publisher(bigint, bigint), refresh_reports()
+    pay_publisher(bigint, bigint), refresh_reports(),
+    login_admin(text, text)
    TO gv_admin;

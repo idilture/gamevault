@@ -9,12 +9,13 @@ SELECT username || '  |  bakiye: ' || balance || ' TL  |  yaş: ' || age AS "otu
 \echo '  5) Sepeti göster         13) Siparişlerim / iade iste'
 \echo '  6) Satın al (checkout)   14) Arkadaşlık isteği gönder'
 \echo '  7) Anahtar kullan        15) Önerilerim'
-\echo '  8) Oyna (oturum aç/kapat) 0) Ana menüye dön'
+\echo '  8) Oyna (oturum aç/kapat) 16) Şifre değiştir'
+\echo '  0) Çıkış yap'
 \prompt 'Seçim: ' c
 SELECT :'c' = '0' AS back, :'c' = '1' AS c1, :'c' = '2' AS c2, :'c' = '3' AS c3, :'c' = '4' AS c4,
        :'c' = '5' AS c5, :'c' = '6' AS c6, :'c' = '7' AS c7, :'c' = '8' AS c8, :'c' = '9' AS c9,
        :'c' = '10' AS c10, :'c' = '11' AS c11, :'c' = '12' AS c12, :'c' = '13' AS c13, :'c' = '14' AS c14,
-       :'c' = '15' AS c15 \gset
+       :'c' = '15' AS c15, :'c' = '16' AS c16 \gset
 
 \if :c1
     \prompt 'Aranacak kelime (boş = tümü): ' q
@@ -90,6 +91,16 @@ SELECT :'c' = '0' AS back, :'c' = '1' AS c1, :'c' = '2' AS c2, :'c' = '3' AS c3,
 \elif :c15
     SELECT product_id, title, common_tags, friends_own, score FROM v_recommendations
      WHERE user_id = :'uid'::bigint ORDER BY rnk;
+\elif :c16
+    \! stty -echo 2>/dev/null
+    \prompt 'Eski şifre: ' pw
+    \echo ''
+    \prompt 'Yeni şifre: ' pw2
+    \! stty echo 2>/dev/null
+    \echo ''
+    SELECT change_password(:'uid'::bigint, :'pw', :'pw2');
+    \unset pw
+    \unset pw2
 \endif
 
 \if :back

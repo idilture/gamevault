@@ -4,7 +4,7 @@
 \echo '  2) İade onayla                7) Defter kontrolü (T4)'
 \echo '  3) İade reddet                8) Raporları yenile ve göster'
 \echo '  4) Kullanıcı banla            9) Cüzdanlar (en yüksek bakiyeler)'
-\echo '  5) Ban kaldır                 0) Ana menüye dön'
+\echo '  5) Ban kaldır                 0) Çıkış yap'
 \prompt 'Seçim: ' c
 SELECT :'c' = '0' AS back, :'c' = '1' AS c1, :'c' = '2' AS c2, :'c' = '3' AS c3, :'c' = '4' AS c4,
        :'c' = '5' AS c5, :'c' = '6' AS c6, :'c' = '7' AS c7, :'c' = '8' AS c8, :'c' = '9' AS c9 \gset

@@ -4,7 +4,7 @@ SELECT name || '  |  alacak: ' || due || ' TL' AS "oturum" FROM v_publisher_due 
 \echo '  1) Ürünlerim              5) Anahtar üret'
 \echo '  2) Oyun yayınla           6) Alacak durumu'
 \echo '  3) İndirim oluştur        7) Aylık satış raporu (ROLLUP)'
-\echo '  4) Fiyat güncelle         0) Ana menüye dön'
+\echo '  4) Fiyat güncelle         0) Çıkış yap'
 \prompt 'Seçim: ' c
 SELECT :'c' = '0' AS back, :'c' = '1' AS c1, :'c' = '2' AS c2, :'c' = '3' AS c3, :'c' = '4' AS c4,
        :'c' = '5' AS c5, :'c' = '6' AS c6, :'c' = '7' AS c7 \gset

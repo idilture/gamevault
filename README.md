@@ -33,7 +33,16 @@ psql -U postgres -d gamevault -v noseed=1 -f run_all.sql
 psql -U postgres -d gamevault -f menu/menu.sql
 ```
 
-Menü sadece psql komutlarıyla (`\prompt`, `\echo`, `\if`, `\gset`, `\ir`) yazıldı. Gerçek bir giriş yok: önce rol (oyuncu, yayıncı, admin), sonra kimlik numarası seçiliyor ve her işlem bu numarayla ilgili fonksiyona gönderiliyor. Bir kural ihlal edilirse hata kodu (örneğin `GV002: insufficient funds`) gösteriliyor ve menü devam ediyor.
+Menü sadece psql komutlarıyla (`\prompt`, `\echo`, `\if`, `\gset`, `\ir`) yazıldı. Açılışta giriş ve kayıt ekranı var. Şifreler `pgcrypto` ile bcrypt hash'i olarak saklanıyor, menüde yazılırken ekranda görünmüyor. Giriş fonksiyonları (`login_user`, `login_publisher`, `login_admin`) yanlış kullanıcı adında da yanlış şifrede de aynı hatayı veriyor; banlı kullanıcı giriş yapamıyor. Bir kural ihlal edilirse hata kodu (örneğin `GV002: insufficient funds`) gösteriliyor ve menü devam ediyor.
+
+Demo hesaplar:
+
+| Rol | Giriş | Şifre |
+|---|---|---|
+| Oyuncu | `idil` | `idil123` |
+| Oyuncu | diğer kullanıcılar (ör. `berrygamer1`) | `gamevault` |
+| Yayıncı | şirket adı (ör. `ConcernedApe`, `Gameloft`) | `publisher123` |
+| Admin | `idil@gamevault.test` | `admin123` |
 
 ## Dataset
 

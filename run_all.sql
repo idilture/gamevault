@@ -21,6 +21,7 @@ SET client_min_messages = warning;
 \i sql/21_api_market.sql
 \i sql/22_api_publisher.sql
 \i sql/23_api_admin.sql
+\i sql/24_api_auth.sql
 
 \echo '>> View, rapor ve güvenlik'
 \i sql/30_views.sql

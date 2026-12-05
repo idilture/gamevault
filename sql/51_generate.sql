@@ -14,7 +14,7 @@ DECLARE
                              'ninja','pilot','baker','dragon','ghost','cat','bunny','hunter','wizard','sailor'];
     v_countries text[] := ARRAY['TR','TR','TR','TR','US','US','DE','FR','GB','JP','BR','PL','NL','KR'];
 BEGIN
-    PERFORM register_user('idil', 'idil@mail.test', DATE '2003-05-05', 'TR');
+    PERFORM sign_up('idil', 'idil@mail.test', DATE '2003-05-05', 'TR', 'idil123');
     FOR i IN 1 .. p_count - 1 LOOP
         IF random() < 0.08 THEN
             v_birth := current_date - (10 * 365 + floor(random() * 7 * 365))::int;
@@ -27,6 +27,7 @@ BEGIN
     END LOOP;
     UPDATE app_user SET joined_at = now() - (random() * 900) * interval '1 day' WHERE username <> 'idil';
     UPDATE app_user SET joined_at = now() - interval '800 days' WHERE username = 'idil';
+    UPDATE app_user SET password_hash = (SELECT public.crypt('gamevault', public.gen_salt('bf'))) WHERE username <> 'idil';
     RETURN p_count;
 END $$;
 

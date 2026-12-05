@@ -2,6 +2,7 @@ DROP SCHEMA IF EXISTS gamevault CASCADE;
 CREATE SCHEMA gamevault;
 
 CREATE EXTENSION IF NOT EXISTS btree_gist WITH SCHEMA public;
+CREATE EXTENSION IF NOT EXISTS pgcrypto WITH SCHEMA public;
 
 SET search_path = gamevault, public;
 

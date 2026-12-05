@@ -113,6 +113,9 @@ BEGIN
     END LOOP;
 END $$;
 
+UPDATE admin SET password_hash = (SELECT public.crypt('admin123', public.gen_salt('bf')));
+UPDATE publisher SET password_hash = (SELECT public.crypt('publisher123', public.gen_salt('bf')));
+
 SELECT (SELECT count(*) FROM company) AS companies,
        (SELECT count(*) FROM game) AS games,
        (SELECT count(*) FROM dlc) AS dlcs,
