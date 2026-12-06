@@ -1,73 +1,73 @@
 # GameVault
 
-Steam benzeri bir dijital oyun mağazasının veritabanı katmanı. Tamamı PostgreSQL üzerinde SQL ve PL/pgSQL ile yazıldı, arayüz yok, her şey `psql` ile kullanılıyor.
+The database layer of a Steam-like digital game store. It is written entirely in SQL and PL/pgSQL on PostgreSQL. There is no GUI; everything is used through `psql`.
 
-Projenin asıl problemi **eşzamanlı işlemlerde paranın tutarlı kalması**:
+The core problem of the project is **keeping money consistent under concurrent transactions**:
 
-- bir pazar ilanı en fazla bir kez satılır,
-- bir kullanıcı aynı bakiyeyi iki kez harcayamaz,
-- her cüzdanın bakiyesi her zaman kendi işlemlerinin toplamına eşittir ve negatif olamaz.
+- a market listing is sold at most once,
+- a user cannot spend the same balance twice,
+- every wallet balance always equals the sum of its own transactions and can never go negative.
 
-Bütün kurallar veritabanının içinde (constraint, trigger, fonksiyon, transaction) olduğu için sorguyu kim gönderirse göndersin geçerli.
+All rules live inside the database (constraints, triggers, functions, transactions), so they hold no matter who sends the query.
 
-Veritabanı Sistemleri dersi dönem projesi, İdil Türe, Arel Üniversitesi.
+Database Systems course term project, İdil Türe, Arel University.
 
-## Kurulum
+## Setup
 
-PostgreSQL 16 veya üstü gerekiyor.
+Requires PostgreSQL 16 or later.
 
 ```bash
 createdb -U postgres gamevault
 psql -U postgres -d gamevault -f run_all.sql
 ```
 
-Kurulum yaklaşık 3 dakika sürüyor. Sonunda iki defter kontrolü de `0` yazmalı. Sadece şema ve katalog için (birkaç saniye):
+Setup takes about 3 minutes. At the end both ledger checks should print `0`. For the schema and catalog only (a few seconds):
 
 ```bash
 psql -U postgres -d gamevault -v noseed=1 -f run_all.sql
 ```
 
-## Menü
+## Menu
 
 ```bash
 psql -U postgres -d gamevault -f menu/menu.sql 2>/dev/null
 ```
 
-Menü sadece psql komutlarıyla (`\prompt`, `\echo`, `\if`, `\gset`, `\ir`) yazıldı. Açılışta giriş ve kayıt ekranı var. Şifreler `pgcrypto` ile bcrypt hash'i olarak saklanıyor, menüde yazılırken ekranda görünmüyor. Giriş fonksiyonları (`login_user`, `login_publisher`, `login_admin`) yanlış kullanıcı adında da yanlış şifrede de aynı hatayı veriyor; banlı kullanıcı giriş yapamıyor. Her girdi yazıldığı anda `input_problem` fonksiyonuyla kontrol ediliyor (kullanıcı adı alınmış mı, tarih geçerli mi, ürün senin mi...); yanlışsa sebebi yazılıp aynı soru tekrar soruluyor, boş bırakılırsa işlemden vazgeçiliyor. Bir kural yine de ihlal edilirse `error_text` hata kodunu Türkçe mesaja çeviriyor (örneğin GV002 → "Bakiye yetersiz.") ve menü devam ediyor. `2>/dev/null` psql'in kendi İngilizce hata satırlarını gizliyor; mesajlar menüde zaten Türkçe gösteriliyor.
+The menu is written only with psql commands (`\prompt`, `\echo`, `\if`, `\gset`, `\ir`). It opens with a login and sign-up screen. Passwords are stored as bcrypt hashes with `pgcrypto` and are hidden while typing. The login functions (`login_user`, `login_publisher`, `login_admin`) return the same error for a wrong username and a wrong password, and a banned user cannot log in. Every input is checked as soon as it is typed by the `input_problem` function (is the username taken, is the date valid, is the product yours...). If it is wrong, the reason is shown and the same question is asked again; leaving it empty cancels the action. If a rule is still violated, `error_text` turns the error code into a readable message (for example GV002 → "Insufficient balance.") and the menu keeps running. `2>/dev/null` hides psql's raw error lines, so the user only sees the menu's own messages.
 
-Demo hesaplar:
+Demo accounts:
 
-| Rol | Giriş | Şifre |
+| Role | Login | Password |
 |---|---|---|
-| Oyuncu | `idil` | `idil123` |
-| Oyuncu | diğer kullanıcılar (ör. `berrygamer1`) | `gamevault` |
-| Yayıncı | şirket adı (ör. `ConcernedApe`, `Gameloft`) | `publisher123` |
+| Player | `idil` | `idil123` |
+| Player | other users (e.g. `berrygamer1`) | `gamevault` |
+| Publisher | company name (e.g. `ConcernedApe`, `Gameloft`) | `publisher123` |
 | Admin | `idil@gamevault.test` | `admin123` |
 
 ## Dataset
 
-Dataset'i kendimiz oluşturduk, iki parçadan oluşuyor.
+We built the dataset ourselves. It has two parts.
 
-**1. Katalog (`data/catalog/`, elle hazırlandı).** CSV dosyaları `\copy` ile okunuyor ve tablolara doğrudan değil API fonksiyonlarıyla ekleniyor, böylece bütün kurallar veriye de uygulanıyor.
+**1. Catalog (`data/catalog/`, prepared by hand).** The CSV files are read with `\copy` and inserted through the API functions instead of directly into the tables, so every rule applies to the data as well.
 
-| Dosya | Satır | İçerik |
+| File | Rows | Contents |
 |---|---|---|
-| `games.csv` | 55 | Oyunlar (Stardew Valley, Disney Dreamlight Valley, Coral Island, Hades…), yayıncı, geliştirici, etiket, platform |
-| `dlcs.csv` | 17 | Ek paketler ve ana oyunları |
-| `bundles.csv` | 9 | Paketler ve içerikleri |
-| `companies.csv` | 60 | Şirketler (geliştirici, yayıncı ya da ikisi birden) |
-| `tags.csv` | 29 | Etiketler |
-| `achievements.csv` | 41 | Başarımlar (listede olmayan oyunlara 5 genel başarım eklenir) |
-| `items.csv` | 34 | Oyun içi eşyalar |
-| `admins.csv` | 3 | Yöneticiler |
+| `games.csv` | 55 | Games (Stardew Valley, Disney Dreamlight Valley, Coral Island, Hades…), publisher, developer, tags, platforms |
+| `dlcs.csv` | 17 | DLCs and their base games |
+| `bundles.csv` | 9 | Bundles and their contents |
+| `companies.csv` | 60 | Companies (developer, publisher or both) |
+| `tags.csv` | 29 | Tags |
+| `achievements.csv` | 41 | Achievements (games not in the list get 5 generic achievements) |
+| `items.csv` | 34 | In-game items |
+| `admins.csv` | 3 | Administrators |
 
-Fiyatlar GameVault'un kendi TL fiyatlarıdır.
+Prices are GameVault's own prices in TL.
 
-**2. Kullanıcı ve hareket verisi (`sql/51_generate.sql`, SQL ile üretildi).** `setseed` ile her kurulumda aynı veri çıkar. Üretim sadece function'larla yapılıyor; 50 000 sipariş denemesi `\gexec` ile 2 000'lik parçalara bölünüp her parça ayrı transaction'da çalışıyor. Yaş sınırı, yetersiz bakiye gibi kurallara takılan denemeler atlanıyor.
+**2. User and activity data (`sql/51_generate.sql`, generated with SQL).** `setseed` makes every install produce the same data. Generation uses only functions; 50 000 order attempts are split into batches of 2 000 with `\gexec`, and each batch runs in its own transaction. Attempts that break a rule, such as the age rating or insufficient balance, are skipped.
 
-| Tablo | Satır (yaklaşık) |
+| Table | Rows (approx.) |
 |---|---|
-| app_user | 5 000 (%8'i 18 yaş altı, 50'si banlı) |
+| app_user | 5 000 (8% under 18, 50 banned) |
 | orders / order_line | 45 000 / 59 000 |
 | license | 62 000 |
 | wallet_tx | 113 000 |
@@ -75,69 +75,69 @@ Fiyatlar GameVault'un kendi TL fiyatlarıdır.
 | item / listing | 5 000 / 3 000 |
 | refund_req | 300 |
 
-İlk kullanıcı `idil`. Stardew Valley ve Disney Dreamlight Valley'e sahip, oynama geçmişi ve incelemeleri var; demo için kullanılabilir.
+The first user is `idil`. This account owns Stardew Valley and Disney Dreamlight Valley and has play history and reviews, so it is ready for a demo.
 
-Üretilen verinin tamamını CSV olarak dışa aktarmak için:
+To export all generated data as CSV:
 
 ```bash
 psql -U postgres -d gamevault -f export_dataset.sql
 ```
 
-Dosyalar `data/export/` klasörüne yazılır (yaklaşık 18 MB, her kurulumda yeniden üretilebildiği için git'e eklenmiyor).
+The files are written to `data/export/` (about 18 MB; not added to git because every install can regenerate them).
 
-## Testler
+## Tests
 
-Testlerin hepsi `tests/` klasöründe ve kurulumdan sonra çalıştırılıyor. Birim testleri ve T5, T6, güvenlik testi sonunda `ROLLBACK` yapıyor, veritabanını değiştirmiyor.
+All tests are in the `tests/` folder and run after setup. The unit tests, T5, T6 and the security check end with `ROLLBACK` and do not change the database.
 
 ```bash
 psql -U postgres -d gamevault -f tests/run_unit_tests.sql
 ```
 
-140 birim testi (şema, cüzdan, sepet, anahtar, oturum, pazar, iade, ban, giriş) kendi küçük verisini kuruyor ve PASS/FAIL tablosu basıyor.
+The 140 unit tests (schema, wallet, cart, keys, sessions, market, refunds, bans, login) set up their own small data and print a PASS/FAIL table.
 
-| Test | Ne gösteriyor | Nasıl çalışır |
+| Test | What it shows | How to run |
 |---|---|---|
-| T1 | Aynı ilanı iki kişi alamaz | `t1_setup.sql`, sonra iki terminalde aynı anda `t1_session_a.sql` ve `t1_session_b.sql`. B, A'yı bekler ve GV010 alır |
-| T2 | 50 istemci aynı ilanı alır, sadece biri başarır | `t2_setup.sql`, iki `pgbench` komutu, `t2_report.sql` |
-| T3 | Aynı bakiye iki kez harcanamaz (50 TL, iki 40 TL'lik alım) | `t1_setup.sql`, sonra aynı anda `t3_session_a.sql` ve `t3_session_b.sql`. B GV002 alır, bakiye 10 TL kalır |
-| T4 | Defter tutarlı, para korunuyor | `t4_ledger_check.sql` |
-| T5 | İade kuralları (14 gün, 120 dakika) | `t5_refund.sql` |
-| T6 | İkinci lisans, kullanılmış anahtar, lisanssız inceleme | `t6_constraints.sql` |
-| T7 | GIN index'li ve index'siz arama | `t7_search_index.sql` |
-| Güvenlik | Oyuncu rolü tablolara ve şifre özetlerine erişemez, sadece API'yi çağırır | `security_check.sql` |
+| T1 | Two people cannot buy the same listing | `t1_setup.sql`, then `t1_session_a.sql` and `t1_session_b.sql` at the same time in two terminals. B waits for A and gets GV010 |
+| T2 | 50 clients buy the same listing, only one succeeds | `t2_setup.sql`, two `pgbench` commands, `t2_report.sql` |
+| T3 | The same balance cannot be spent twice (50 TL, two 40 TL purchases) | `t1_setup.sql`, then `t3_session_a.sql` and `t3_session_b.sql` at the same time. B gets GV002 and 10 TL remains |
+| T4 | The ledger is consistent and money is conserved | `t4_ledger_check.sql` |
+| T5 | Refund rules (14 days, 120 minutes) | `t5_refund.sql` |
+| T6 | Second license, used key, review without a license | `t6_constraints.sql` |
+| T7 | Search with and without a GIN index | `t7_search_index.sql` |
+| Security | The player role cannot access tables or password hashes, it can only call the API | `security_check.sql` |
 
-T2 komutları:
+T2 commands:
 
 ```bash
 pgbench -U postgres -n -c 50 -j 50 -t 1 -f tests/t2_pgbench_lock.sql gamevault
 pgbench -U postgres -n -c 50 -j 50 -t 1 --max-tries=10 -f tests/t2_pgbench_ssi.sql gamevault
 ```
 
-İki yöntem de aynı sonucu veriyor: 1 satış, 49 GV010. Kilit yönteminde (A) istemciler sırayla bekliyor; SSI yönteminde (B) 49 transaction serialization hatası alıp pgbench tarafından yeniden deneniyor.
+Both methods give the same result: 1 sale, 49 GV010. With the locking method (A) clients wait in turn; with the SSI method (B) 49 transactions get a serialization error and pgbench retries them.
 
-## Hata kodları
+## Error codes
 
-| Kod | Anlamı |
+| Code | Meaning |
 |---|---|
-| GV001 | Kullanıcı banlı |
-| GV002 | Yetersiz bakiye |
-| GV003 | Sepet boş |
-| GV004 | Ürüne zaten sahip |
-| GV005 | Yaş sınırı |
-| GV006 | Hediye kuralı (arkadaş değil ya da kendine) |
-| GV007 | Anahtar geçersiz ya da kullanılmış |
-| GV008 | İade kuralı |
-| GV009 | Yayıncıya ödenecek tutar yok |
-| GV010 | İlan aktif değil |
-| GV011 | Pazar kuralı (sahiplik, fiyat, kendi ilanı) |
-| GV012 | Aktif lisans gerekiyor |
-| GV013 | DLC için ana oyun gerekiyor |
-| GV014 | Yetki yok (başka yayıncının ürünü, admin değil) |
-| GV015 | Defter kuralı (append-only, sıfır toplamlı transfer) |
-| GV016 | Ürün özelleştirme kuralı (alt sınıf, paket içeriği) |
-| GV017 | Oyun oturumu kuralı |
-| GV018 | Arkadaşlık kuralı |
-| GV019 | Geçersiz değer (tutar, şifre uzunluğu vb.) |
-| GV020 | SSI yöntemi SERIALIZABLE dışında çağrıldı |
-| GV021 | İnceleme zaten yazılmış |
-| GV022 | Kullanıcı adı/e-posta ya da şifre yanlış |
+| GV001 | User is banned |
+| GV002 | Insufficient balance |
+| GV003 | Cart is empty |
+| GV004 | Product already owned |
+| GV005 | Age rating |
+| GV006 | Gift rule (not a friend, or gifting yourself) |
+| GV007 | Key is invalid or already used |
+| GV008 | Refund rule |
+| GV009 | Nothing is due to the publisher |
+| GV010 | Listing is not active |
+| GV011 | Market rule (ownership, price, own listing) |
+| GV012 | Active license required |
+| GV013 | DLC requires the base game |
+| GV014 | Not allowed (another publisher's product, not an admin) |
+| GV015 | Ledger rule (append-only, transfers must sum to zero) |
+| GV016 | Product specialization rule (subclass, bundle contents) |
+| GV017 | Play session rule |
+| GV018 | Friendship rule |
+| GV019 | Invalid value (amount, password length, etc.) |
+| GV020 | SSI method called outside SERIALIZABLE |
+| GV021 | Review already written |
+| GV022 | Wrong username/email or password |

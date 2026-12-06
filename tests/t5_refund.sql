@@ -29,22 +29,22 @@ INSERT INTO play_session (license_id, started_at, ended_at)
 VALUES (active_license(:u, :gb), now() - interval '4 hours', now() - interval '1 hour');
 
 \set QUIET off
-\echo '== Önce =='
+\echo '== Before =='
 SELECT balance AS balance_before FROM wallet WHERE user_id = :u;
 SELECT product_id, status, (SELECT playtime_min FROM v_license_playtime v WHERE v.license_id = l.license_id) AS playtime_min
   FROM license l WHERE user_id = :u ORDER BY product_id;
 
-\echo '== (a) 15 gün önceki sipariş =='
+\echo '== (a) order from 15 days ago =='
 SELECT pg_temp.try(format('SELECT request_refund(%s, %s, 1::smallint)', :u, :oa)) AS result_a;
-\echo '== (b) 3 saat oynanmış oyun =='
+\echo '== (b) game played for 3 hours =='
 SELECT pg_temp.try(format('SELECT request_refund(%s, %s, 1::smallint)', :u, :ob)) AS result_b;
 
-\echo '== (a)/(b) sonrası: bakiye ve lisanslar değişmedi =='
+\echo '== after (a)/(b): balance and licenses unchanged =='
 SELECT balance AS balance_after_rejected FROM wallet WHERE user_id = :u;
 SELECT (SELECT count(*) FROM license WHERE user_id = :u AND status = 'active') AS active_licenses,
        (SELECT count(*) FROM refund_req WHERE order_id IN (:oa, :ob, :oc)) AS refund_requests;
 
-\echo '== (c) geçerli iade: talep + admin onayı =='
+\echo '== (c) valid refund: request + admin approval =='
 SELECT request_refund(:u, :oc, 1::smallint) AS refund_id \gset
 SELECT approve_refund((SELECT min(admin_id) FROM admin), :refund_id) AS refund_transfer;
 SELECT balance AS balance_after_refund, (SELECT unit_price FROM order_line WHERE order_id = :oc) AS refunded_amount

@@ -8,7 +8,7 @@ SELECT val AS buyer FROM gv_test.ctx WHERE name = 't3_buyer' \gset
 BEGIN;
 SELECT buy_listing_lock(:listing, :buyer) AS b_transfer_id;
 ROLLBACK;
-\echo [B] son durum:
+\echo [B] final state:
 SELECT balance AS final_balance FROM wallet WHERE user_id = :buyer;
 SELECT listing_id, status FROM listing
  WHERE listing_id IN (SELECT val FROM gv_test.ctx WHERE name LIKE 't3_listing_%') ORDER BY listing_id;

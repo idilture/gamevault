@@ -78,5 +78,6 @@ GRANT EXECUTE ON FUNCTION
     login_admin(text, text)
    TO gv_admin;
 
-GRANT EXECUTE ON FUNCTION input_problem(text, text, bigint), error_text(text, text)
+GRANT EXECUTE ON FUNCTION input_problem(text, text, bigint, bigint), error_text(text, text), parse_birth_date(text),
+    normalize_key(text), refund_reason(text), cart_total(bigint), checkout_problem(bigint)
    TO gv_player, gv_publisher, gv_admin;

@@ -150,7 +150,7 @@ BEGIN
         PERFORM write_review(r.user_id, r.product_id, random() < 0.8,
                              (ARRAY['Great game!','Not bad.','Too short.','Loved the story.','Buggy but fun.',
                                     'Masterpiece.','Would not recommend.','So relaxing.','Played it with friends, great time.',
-                                    'Harika oyun.','Fiyatına değer.'])[1 + floor(random() * 11)::int]);
+                                    'Amazing game.','Worth the price.'])[1 + floor(random() * 11)::int]);
     END LOOP;
 
     FOR r IN SELECT l.user_id, d.product_id, d.def_no
@@ -220,9 +220,9 @@ BEGIN
        AND (l.user_id = v_idil OR random() < 0.25);
 
     PERFORM write_review(v_idil, (SELECT product_id FROM product WHERE title = 'Stardew Valley'), true,
-                         'En sevdiğim oyun, yüzlerce saat oynadım.');
+                         'My favourite game, I have played it for hundreds of hours.');
     PERFORM write_review(v_idil, (SELECT product_id FROM product WHERE title = 'Disney Dreamlight Valley'), true,
-                         'Çok tatlı, her gün biraz oynuyorum.');
+                         'So cute, I play a little every day.');
 END $$;
 
 CREATE FUNCTION pg_temp.seed_refunds() RETURNS void
@@ -249,15 +249,15 @@ BEGIN
     PERFORM ban_user(1, user_id) FROM (SELECT user_id FROM app_user ORDER BY user_id DESC LIMIT 50) u;
 END $$;
 
-\echo '   kullanıcılar'
+\echo '   users'
 SELECT pg_temp.seed_users(5000);
 SELECT pg_temp.seed_idil();
 SELECT pg_temp.seed_catalog_extras();
-\echo '   arkadaşlıklar'
+\echo '   friendships'
 SELECT 'SELECT pg_temp.seed_friends(2000)' FROM generate_series(1, 6) \gexec
-\echo '   siparişler (her parça ayrı transaction)'
+\echo '   orders (each batch is its own transaction)'
 SELECT 'SELECT pg_temp.seed_orders(2000)' FROM generate_series(1, 26) \gexec
-\echo '   topluluk, oturumlar, iadeler'
+\echo '   community, sessions, refunds'
 SELECT pg_temp.seed_community();
 SELECT pg_temp.seed_history();
 SELECT pg_temp.seed_refunds();

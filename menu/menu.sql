@@ -11,33 +11,34 @@ SET search_path = gamevault;
 \unset aid
 \unset hidden
 \set ctx ''
+\set ctx2 ''
 \set cancel false
 
 \echo ''
 \echo '=============================================='
-\echo '   GameVault - Steam benzeri oyun mağazası'
+\echo '   GameVault - a Steam-like game store'
 \echo '=============================================='
-\echo '  1) Giriş yap'
-\echo '  2) Kayıt ol'
-\echo '  0) Çıkış'
-\prompt 'Seçim: ' m
+\echo '  1) Log in'
+\echo '  2) Sign up'
+\echo '  0) Exit'
+\prompt 'Choice: ' m
 SELECT :'m' = '1' AS m1, :'m' = '2' AS m2, :'m' = '0' AS m0 \gset
 
 \if :m1
     \echo ''
-    \echo '  1) Oyuncu   2) Yayıncı   3) Admin'
-    \prompt 'Rol: ' role
+    \echo '  1) Player   2) Publisher   3) Admin'
+    \prompt 'Role: ' role
     SELECT :'role' = '1' AS r1, :'role' = '2' AS r2, :'role' = '3' AS r3, :'role' IN ('1', '2', '3') AS role_ok \gset
     \if :role_ok
         \if :r1
-            \prompt 'Kullanıcı adı: ' login
+            \prompt 'Username: ' login
         \elif :r2
-            \prompt 'Yayıncı adı: ' login
+            \prompt 'Publisher name: ' login
         \else
-            \prompt 'E-posta: ' login
+            \prompt 'Email: ' login
         \endif
         \! stty -echo 2>/dev/null
-        \prompt 'Şifre: ' pw
+        \prompt 'Password: ' pw
         \! stty echo 2>/dev/null
         \echo ''
         \if :r1
@@ -62,35 +63,40 @@ SELECT :'m' = '1' AS m1, :'m' = '2' AS m2, :'m' = '0' AS m0 \gset
             \ir menu.sql
         \endif
     \else
-        \echo '  !  Geçersiz rol, 1, 2 ya da 3 yaz.'
+        \echo '  !  Invalid role, enter 1, 2 or 3.'
         \ir menu.sql
     \endif
 \elif :m2
-    \echo '  (Bir soruyu boş bırakıp Enter''a basarsan kayıttan vazgeçersin.)'
+    \echo '  (Leave a question empty and press Enter to cancel sign-up.)'
     \set field username
-    \set label 'Kullanıcı adı: '
+    \set label 'Username: '
     \ir ask.sql
     \set nu :val
     \set field email
-    \set label 'E-posta: '
+    \set label 'Email: '
     \ir ask.sql
     \set ne :val
     \set field birth_date
-    \set label 'Doğum tarihi (YYYY-AA-GG): '
+    \set label 'Birth date (dd.mm.yyyy): '
     \ir ask.sql
     \set nb :val
+    \if :cancel
+    \else
+        SELECT to_char(parse_birth_date(:'nb'), 'DD.MM.YYYY') AS nb_show \gset
+        \echo '  Birth date:' :nb_show
+    \endif
     \set field country
-    \set label 'Ülke kodu (TR, US..., boş bırakılabilir): '
+    \set label 'Country code (TR, US..., optional): '
     \ir ask.sql
     \set nc :val
     \ir new_password.sql
     \if :cancel
         \ir menu.sql
     \else
-        SELECT sign_up(btrim(:'nu'), btrim(:'ne'), :'nb'::date, upper(nullif(btrim(:'nc'), '')), :'pw') AS uid \gset
+        SELECT sign_up(btrim(:'nu'), btrim(:'ne'), parse_birth_date(:'nb'), upper(nullif(btrim(:'nc'), '')), :'pw') AS uid \gset
         \unset pw
         \if :{?uid}
-            \echo 'Hesabın açıldı, hoş geldin!'
+            \echo 'Your account is ready, welcome!'
             \set ctx :uid
             \ir player.sql
         \else
@@ -99,8 +105,8 @@ SELECT :'m' = '1' AS m1, :'m' = '2' AS m2, :'m' = '0' AS m0 \gset
         \endif
     \endif
 \elif :m0
-    \echo 'Güle güle!'
+    \echo 'Goodbye!'
 \else
-    \echo '  !  Geçersiz seçim, 1, 2 ya da 0 yaz.'
+    \echo '  !  Invalid choice, enter 1, 2 or 0.'
     \ir menu.sql
 \endif

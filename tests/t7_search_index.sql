@@ -1,26 +1,26 @@
 \pset pager off
 SET search_path = gamevault;
 
-\echo '=========== 1) product (katalog) — index VAR ==========='
+\echo '=========== 1) product (catalog) — WITH index ==========='
 SELECT count(*) FROM product WHERE search_doc @@ to_tsquery('simple', 'valley');
 EXPLAIN (ANALYZE, BUFFERS, COSTS OFF)
 SELECT product_id, title FROM product WHERE search_doc @@ to_tsquery('simple', 'valley');
 
-\echo '--- planlayıcı seq scan''i yasaklanınca (index kullanımı zorlanır) ---'
+\echo '--- with seq scan disabled for the planner (forces index use) ---'
 BEGIN;
 SET LOCAL enable_seqscan = off;
 EXPLAIN (ANALYZE, BUFFERS, COSTS OFF)
 SELECT product_id, title FROM product WHERE search_doc @@ to_tsquery('simple', 'valley');
 ROLLBACK;
 
-\echo '=========== 1) product — index YOK (DROP, sonra ROLLBACK) ==========='
+\echo '=========== 1) product — NO index (DROP, then ROLLBACK) ==========='
 BEGIN;
 DROP INDEX ix_product_search;
 EXPLAIN (ANALYZE, BUFFERS, COSTS OFF)
 SELECT product_id, title FROM product WHERE search_doc @@ to_tsquery('simple', 'valley');
 ROLLBACK;
 
-\echo '=========== 2) 100 000 satırlık geçici tablo ==========='
+\echo '=========== 2) temporary table with 100 000 rows ==========='
 SELECT setseed(0.7);
 CREATE TEMP TABLE big_product AS
 SELECT g AS product_id,
@@ -35,7 +35,7 @@ UPDATE big_product SET title = title || ' Starfall' WHERE product_id % 2000 = 0;
 ALTER TABLE big_product ADD COLUMN search_doc tsvector GENERATED ALWAYS AS (to_tsvector('simple', title)) STORED;
 ANALYZE big_product;
 
-\echo '--- index YOK: sık kelime (valley, ~%5) ve seyrek kelime (starfall, ~50 satır) ---'
+\echo '--- NO index: common word (valley, ~5%) and rare word (starfall, ~50 rows) ---'
 SELECT count(*) FROM big_product WHERE search_doc @@ to_tsquery('simple', 'starfall');
 EXPLAIN (ANALYZE, BUFFERS, COSTS OFF)
 SELECT product_id FROM big_product WHERE search_doc @@ to_tsquery('simple', 'valley');
@@ -45,7 +45,7 @@ SELECT product_id FROM big_product WHERE search_doc @@ to_tsquery('simple', 'sta
 CREATE INDEX ix_big_product_search ON big_product USING gin (search_doc);
 ANALYZE big_product;
 
-\echo '--- GIN index VAR ---'
+\echo '--- WITH GIN index ---'
 SELECT count(*) FROM big_product WHERE search_doc @@ to_tsquery('simple', 'starfall');
 EXPLAIN (ANALYZE, BUFFERS, COSTS OFF)
 SELECT product_id FROM big_product WHERE search_doc @@ to_tsquery('simple', 'valley');
