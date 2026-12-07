@@ -68,7 +68,7 @@ DECLARE
     v_balance numeric;
 BEGIN
     IF v = '' THEN
-        IF p_field IN ('country', 'gift', 'my_item', 'my_order', 'friend_req', 'search') THEN
+        IF p_field IN ('country', 'gift', 'my_item', 'my_order', 'friend_req', 'search', 'cart_remove', 'friend_resp', 'my_listing') THEN
             RETURN NULL;
         END IF;
         RETURN 'This field cannot be empty.';
@@ -76,7 +76,8 @@ BEGIN
 
     IF p_field IN ('product', 'cart_product', 'play_game', 'review_game', 'pub_product', 'discount_product', 'key_product',
                    'my_order', 'my_item', 'user', 'gift', 'friend_req', 'count', 'days', 'line', 'age',
-                   'refund', 'publisher', 'listing', 'ban_user', 'unban_user', 'pay_publisher') THEN
+                   'refund', 'publisher', 'listing', 'ban_user', 'unban_user', 'pay_publisher',
+                   'cart_remove', 'friend_resp', 'my_listing') THEN
         IF v !~ '^[0-9]{1,9}$' THEN
             RETURN 'Enter a number only.';
         END IF;
@@ -156,6 +157,10 @@ BEGIN
         IF FOUND AND NOT owns_product(p_ctx, r.product_id)
            AND NOT EXISTS (SELECT 1 FROM cart_item WHERE user_id = p_ctx AND product_id = r.product_id) THEN
             RETURN format('This is a DLC, add the base game (%s, id %s) to your cart first.', r.title, r.product_id);
+        END IF;
+    WHEN 'cart_remove' THEN
+        IF NOT EXISTS (SELECT 1 FROM cart_item WHERE user_id = p_ctx AND product_id = id) THEN
+            RETURN 'This product is not in your cart.';
         END IF;
     WHEN 'gift' THEN
         IF NOT EXISTS (SELECT 1 FROM app_user WHERE user_id = id) THEN
@@ -276,6 +281,17 @@ BEGIN
             ELSIF r.user_id = p_ctx THEN
                 RETURN 'You already sent a request to this user, waiting for a reply.';
             END IF;
+        END IF;
+    WHEN 'friend_resp' THEN
+        IF NOT EXISTS (SELECT 1 FROM friend_of WHERE user_id = id AND friend_id = p_ctx AND status = 'pending') THEN
+            RETURN 'There is no pending request from this user.';
+        END IF;
+    WHEN 'my_listing' THEN
+        SELECT * INTO r FROM listing WHERE listing_id = id;
+        IF NOT FOUND OR r.seller_id <> p_ctx THEN
+            RETURN 'You have no such listing.';
+        ELSIF r.status <> 'active' THEN
+            RETURN format('This listing is no longer active (%s).', r.status);
         END IF;
     WHEN 'title' THEN
         IF length(v) > 200 THEN

@@ -6,11 +6,11 @@ SELECT username || '  |  balance: ' || balance || ' TL  |  cart: ' || cart_total
 \echo '  2) My library              10) Market listings'
 \echo '  3) Top up balance          11) Buy from market'
 \echo '  4) Add to cart             12) My inventory / sell item'
-\echo '  5) Show cart               13) My orders / request refund'
-\echo '  6) Checkout                14) Send friend request'
+\echo '  5) Show cart / remove      13) My orders / request refund'
+\echo '  6) Checkout                14) Friends / requests'
 \echo '  7) Redeem key              15) My recommendations'
 \echo '  8) Play (open/close)       16) Change password'
-\echo '  0) Log out'
+\echo '  0) Log out                 17) My listings / cancel'
 \set cancel false
 \set ctx2 ''
 \echo '  (Leave a question empty and press Enter to cancel.)'
@@ -18,7 +18,7 @@ SELECT username || '  |  balance: ' || balance || ' TL  |  cart: ' || cart_total
 SELECT :'c' = '0' AS back, :'c' = '1' AS c1, :'c' = '2' AS c2, :'c' = '3' AS c3, :'c' = '4' AS c4,
        :'c' = '5' AS c5, :'c' = '6' AS c6, :'c' = '7' AS c7, :'c' = '8' AS c8, :'c' = '9' AS c9,
        :'c' = '10' AS c10, :'c' = '11' AS c11, :'c' = '12' AS c12, :'c' = '13' AS c13, :'c' = '14' AS c14,
-       :'c' = '15' AS c15, :'c' = '16' AS c16 \gset
+       :'c' = '15' AS c15, :'c' = '16' AS c16, :'c' = '17' AS c17 \gset
 
 \if :c1
     \prompt 'Search word (empty = all): ' q
@@ -94,6 +94,19 @@ SELECT :'c' = '0' AS back, :'c' = '1' AS c1, :'c' = '2' AS c2, :'c' = '3' AS c3,
             \echo 'Your balance is enough, use 6) Checkout to buy.'
         \else
             \echo 'Warning: insufficient balance, top up' :missing 'TL more (3).'
+        \endif
+        \set field cart_remove
+        \set label 'product_id to remove (empty = keep all): '
+        \ir ask.sql
+        SELECT btrim(:'val') <> '' AS do_remove \gset
+        \if :do_remove
+            SELECT title AS removed FROM product WHERE product_id = :'val'::bigint \gset
+            SELECT remove_from_cart(:'uid'::bigint, :'val'::bigint) AS done \gset
+            \if :ERROR
+            \else
+                SELECT cart_total(:'uid'::bigint) AS cart \gset
+                \echo :removed 'removed from cart. New cart total:' :cart 'TL.'
+            \endif
         \endif
     \endif
 \elif :c6
@@ -262,8 +275,40 @@ SELECT :'c' = '0' AS back, :'c' = '1' AS c1, :'c' = '2' AS c2, :'c' = '3' AS c3,
     \if :empty
         \echo 'You have no friends yet.'
     \endif
+    SELECT f.user_id, u.username AS "from", f.since::date AS sent
+      FROM friend_of f JOIN app_user u USING (user_id)
+     WHERE f.friend_id = :'uid'::bigint AND f.status = 'pending' ORDER BY f.since;
+    SELECT :ROW_COUNT > 0 AS has_req \gset
+    \if :has_req
+        \set field friend_resp
+        \set label 'user_id of the request to answer (empty = skip): '
+        \ir ask.sql
+        \set other :val
+        SELECT btrim(:'other') <> '' AS do_answer \gset
+        \if :do_answer
+            \set field yes_no
+            \set label 'Accept? (y/n): '
+            \ir ask.sql
+            \if :cancel
+            \else
+                SELECT respond_friend_request(:'uid'::bigint, :'other'::bigint, lower(:'val') = 'y') AS answer \gset
+                \if :ERROR
+                \else
+                    SELECT username AS who FROM app_user WHERE user_id = :'other'::bigint \gset
+                    SELECT :'answer' = 'accepted' AS accepted \gset
+                    \if :accepted
+                        \echo 'You and' :who 'are now friends!'
+                    \else
+                        \echo 'Request from' :who 'declined.'
+                    \endif
+                \endif
+            \endif
+        \endif
+    \else
+        \echo 'No incoming friend requests.'
+    \endif
     \set field friend_req
-    \set label 'user_id to send a request to (empty = cancel): '
+    \set label 'user_id to send a request to (empty = skip): '
     \ir ask.sql
     SELECT btrim(:'val') <> '' AS do_friend \gset
     \if :do_friend
@@ -307,9 +352,28 @@ SELECT :'c' = '0' AS back, :'c' = '1' AS c1, :'c' = '2' AS c2, :'c' = '3' AS c3,
     \endif
     \unset old
     \unset pw
+\elif :c17
+    SELECT listing_id, item_name, rarity, game, ask_price, listed_at::date AS listed
+      FROM v_market WHERE seller_id = :'uid'::bigint ORDER BY listed_at DESC;
+    SELECT :ROW_COUNT = 0 AS empty \gset
+    \if :empty
+        \echo 'You have no active listings. You can list an item with 12) My inventory / sell item.'
+    \else
+        \set field my_listing
+        \set label 'listing_id to cancel (empty = skip): '
+        \ir ask.sql
+        SELECT btrim(:'val') <> '' AS do_cancel \gset
+        \if :do_cancel
+            SELECT cancel_listing(:'uid'::bigint, :'val'::bigint) AS done \gset
+            \if :ERROR
+            \else
+                \echo 'Listing' :val 'cancelled, the item is back in your inventory and can be listed again.'
+            \endif
+        \endif
+    \endif
 \elif :back
 \else
-    \echo '  !  Invalid choice, enter a number from 0 to 16.'
+    \echo '  !  Invalid choice, enter a number from 0 to 17.'
 \endif
 
 \if :back
