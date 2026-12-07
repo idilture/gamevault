@@ -264,7 +264,7 @@ SELECT pg_temp.seed_refunds();
 SELECT refresh_reports();
 ANALYZE;
 
-SELECT 'app_user' AS tablo, count(*) AS satir FROM app_user UNION ALL
+SELECT 'app_user' AS table_name, count(*) AS row_count FROM app_user UNION ALL
 SELECT 'product', count(*) FROM product UNION ALL
 SELECT 'orders', count(*) FROM orders UNION ALL
 SELECT 'order_line', count(*) FROM order_line UNION ALL
