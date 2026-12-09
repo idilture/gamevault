@@ -114,7 +114,12 @@ pgbench -U postgres -n -c 50 -j 50 -t 1 -f tests/t2_pgbench_lock.sql gamevault
 pgbench -U postgres -n -c 50 -j 50 -t 1 --max-tries=10 -f tests/t2_pgbench_ssi.sql gamevault
 ```
 
-Both methods give the same result: 1 sale, 49 GV010. With the locking method (A) clients wait in turn; with the SSI method (B) 49 transactions get a serialization error and pgbench retries them.
+Both methods give the same result: 1 sale, 49 GV010. With the locking method (A) clients wait in turn; with the SSI method (B) most of the 49 losing transactions get a serialization error and pgbench retries them. Row locking was about 35% faster, so it is the default for all money functions (see `docs/test_results.md`).
+
+## Documents
+
+- [`docs/test_results.md`](docs/test_results.md): measured results of the unit tests, T1–T7 and the security check, and the choice between row locking and SERIALIZABLE.
+- [`docs/design_changes.md`](docs/design_changes.md): every deliberate difference from the proposal and the EER diagram.
 
 ## Error codes
 
