@@ -19,7 +19,7 @@ INSERT INTO settings (key, value) VALUES
     ('topup_max', 1000);
 
 CREATE FUNCTION setting(p_key text) RETURNS numeric
-LANGUAGE plpgsql STABLE AS $$
+LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = gamevault, pg_temp AS $$
 DECLARE v numeric;
 BEGIN
     SELECT value INTO v FROM gamevault.settings WHERE key = p_key;

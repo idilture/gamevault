@@ -16,7 +16,8 @@ DECLARE
         ['SELECT count(*) FROM gamevault.wallet_tx', 'reading wallet_tx'],
         ['SELECT password_hash FROM gamevault.app_user LIMIT 1', 'reading password hashes'],
         ['SELECT gamevault.post_tx(1, 2, 100, ''topup'')', 'helper function post_tx'],
-        ['SELECT count(*) FROM gamevault.v_store', 'reading v_store'],
+        ['SELECT max(title || current_price) FROM gamevault.v_store', 'reading v_store'],
+        ['SELECT max(order_id::text || coalesce(refund_check, '''')) FROM gamevault.v_order_detail', 'reading v_order_detail'],
         ['SELECT gamevault.top_up(' || current_setting('gv.uid') || ', 10)', 'top_up API']];
     i int;
 BEGIN

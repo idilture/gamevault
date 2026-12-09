@@ -55,7 +55,7 @@ BEGIN
 END $$;
 
 CREATE FUNCTION current_price(p_product_id bigint, p_at timestamptz DEFAULT now()) RETURNS numeric
-LANGUAGE sql STABLE AS $$
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = gamevault, pg_temp AS $$
     SELECT round(p.base_price * (1 - coalesce(d.percent, 0) / 100), 2)
       FROM gamevault.product p
       LEFT JOIN gamevault.discount d
@@ -92,7 +92,7 @@ $$;
 
 CREATE FUNCTION refund_problem(p_order_id bigint, p_line_no smallint, p_at timestamptz DEFAULT now())
 RETURNS text
-LANGUAGE plpgsql STABLE AS $$
+LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = gamevault, pg_temp AS $$
 DECLARE
     v_created timestamptz;
     v_gift bigint;
