@@ -63,15 +63,16 @@ We built the dataset ourselves. It has two parts.
 
 Prices are GameVault's own prices in TL.
 
-**2. User and activity data (`sql/51_generate.sql`, generated with SQL).** `setseed` makes every install produce the same data. Generation uses only functions; 50 000 order attempts are split into batches of 2 000 with `\gexec`, and each batch runs in its own transaction. Attempts that break a rule, such as the age rating or insufficient balance, are skipped.
+**2. Generated data (`sql/51_generate.sql`, generated with SQL).** `setseed` makes every install produce the same data. Generation uses only functions. First the catalog is grown from 81 to 300 products: 179 more games (titles such as "Hollow Orchard" or "Iron Bakery", with publisher, developer, tags, platforms, 5 achievements and one market item each) and 40 DLCs for them, all added through `publish_product` and the other publisher functions. Then 50 000 order attempts are split into batches of 2 000 with `\gexec`, and each batch runs in its own transaction. About two thirds of the purchases go to the hand-made catalog, so well-known games stay the best sellers. Attempts that break a rule, such as the age rating or insufficient balance, are skipped.
 
 | Table | Rows (approx.) |
 |---|---|
+| product | 300 (234 games, 57 DLCs, 9 bundles) |
 | app_user | 5 000 (8% under 18, 50 banned) |
-| orders / order_line | 45 000 / 59 000 |
-| license | 62 000 |
-| wallet_tx | 113 000 |
-| play_session / unlock / review | 20 000 / 25 000 / 7 000 |
+| orders / order_line | 48 000 / 63 000 |
+| license | 64 000 |
+| wallet_tx | 119 000 |
+| play_session / unlock / review | 42 000 / 27 000 / 7 000 |
 | item / listing | 5 000 / 3 000 |
 | refund_req | 300 |
 

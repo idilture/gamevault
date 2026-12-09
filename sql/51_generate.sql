@@ -64,6 +64,58 @@ BEGIN
        FROM product WHERE product_type = 'game' ORDER BY product_id LIMIT 30;
 END $$;
 
+CREATE FUNCTION pg_temp.seed_products(p_target int) RETURNS int
+LANGUAGE plpgsql AS $$
+DECLARE
+    r record; v_id bigint; v_pub bigint; v_dev bigint; v_dlcs int;
+    v_adj text[] := ARRAY['Crystal','Hollow','Silent','Ember','Frost','Golden','Iron','Lunar','Mossy','Neon',
+                          'Painted','Quiet','Rusty','Scarlet','Sunken','Tidal','Velvet','Wandering','Whispering',
+                          'Amber','Broken','Cloudy','Distant','Hidden'];
+    v_noun text[] := ARRAY['Harbor','Orchard','Kingdom','Frontier','Lighthouse','Caverns','Archipelago','Garden',
+                           'Outpost','Citadel','Meadow','Station','Forge','Lagoon','Tavern','Express','Odyssey',
+                           'Wilds','Bakery','Islands'];
+    v_pubs bigint[] := ARRAY(SELECT company_id FROM publisher ORDER BY company_id);
+    v_devs bigint[] := ARRAY(SELECT company_id FROM developer ORDER BY company_id);
+    v_tags bigint[] := ARRAY(SELECT tag_id FROM tag ORDER BY tag_id);
+    v_games int := (p_target - (SELECT count(*) FROM product)) * 82 / 100;
+BEGIN
+    FOR r IN SELECT a || ' ' || b AS title
+               FROM unnest(v_adj) WITH ORDINALITY x(a, i), unnest(v_noun) WITH ORDINALITY y(b, j)
+              WHERE a || ' ' || b NOT IN (SELECT title FROM product)
+              ORDER BY i, j LOOP
+        EXIT WHEN v_games = 0;
+        CONTINUE WHEN random() < 0.5;
+        v_pub := pg_temp.pick(v_pubs);
+        v_dev := CASE WHEN v_pub = ANY (v_devs) AND random() < 0.6 THEN v_pub ELSE pg_temp.pick(v_devs) END;
+        v_id := publish_product(v_pub, r.title, 'game',
+                                (ARRAY[49, 79, 99, 129, 149, 199, 249, 299, 399])[1 + floor(random() * 9)::int],
+                                DATE '2015-01-01' + floor(random() * (current_date - DATE '2015-01-01'))::int,
+                                (ARRAY[0, 3, 7, 7, 12, 12, 16, 18])[1 + floor(random() * 8)::int]::smallint);
+        PERFORM set_developers(v_pub, v_id, ARRAY[v_dev]);
+        PERFORM set_tags(v_pub, v_id, ARRAY(SELECT DISTINCT pg_temp.pick(v_tags) FROM generate_series(1, 2 + floor(random() * 3)::int)));
+        PERFORM set_platforms(v_pub, v_id, ARRAY['windows'] || CASE WHEN random() < 0.4 THEN ARRAY['macos'] ELSE '{}' END
+                                                       || CASE WHEN random() < 0.25 THEN ARRAY['linux'] ELSE '{}' END);
+        PERFORM add_achievement(v_pub, v_id, x)
+           FROM unnest(ARRAY['First Steps','Getting Started','Halfway There','Veteran','Completionist']) x;
+        PERFORM add_item_def(v_pub, v_id, split_part(r.title, ' ', 2) || ' Charm',
+                             (ARRAY['common','common','uncommon','rare','legendary'])[1 + floor(random() * 5)::int], true);
+        v_games := v_games - 1;
+    END LOOP;
+
+    v_dlcs := p_target - (SELECT count(*) FROM product);
+    FOR r IN SELECT p.product_id, p.title, p.publisher_id, p.age_rating, p.base_price, p.release_date
+               FROM product p
+              WHERE p.product_type = 'game' AND p.product_id NOT IN (SELECT product_id FROM pg_temp.seed_catalog)
+              ORDER BY random() LIMIT v_dlcs LOOP
+        PERFORM publish_product(r.publisher_id,
+                                r.title || ': ' || (ARRAY['Expansion Pass','Deluxe Pack','Soundtrack','Season Pass'])[1 + floor(random() * 4)::int],
+                                'dlc', round(r.base_price * (0.2 + random() * 0.3)::numeric) - 0.01,
+                                least(current_date, r.release_date + floor(random() * 700)::int),
+                                r.age_rating, r.product_id);
+    END LOOP;
+    RETURN (SELECT count(*) FROM product);
+END $$;
+
 CREATE FUNCTION pg_temp.seed_friends(p_count int) RETURNS int
 LANGUAGE plpgsql AS $$
 DECLARE i int; v_u bigint; v_v bigint; v_users bigint[] := ARRAY(SELECT user_id FROM app_user ORDER BY user_id);
@@ -89,6 +141,8 @@ DECLARE
     v_u bigint; v_p bigint; v_base bigint; v_gift bigint;
     v_users bigint[] := ARRAY(SELECT user_id FROM app_user WHERE username <> 'idil' ORDER BY user_id);
     v_games bigint[] := ARRAY(SELECT product_id FROM product WHERE product_type = 'game' ORDER BY product_id);
+    v_cat_games bigint[] := ARRAY(SELECT product_id FROM product WHERE product_type = 'game'
+                                    AND product_id IN (SELECT product_id FROM pg_temp.seed_catalog) ORDER BY product_id);
     v_all bigint[] := ARRAY(SELECT product_id FROM product ORDER BY product_id);
 BEGIN
     FOR i IN 1 .. p_count LOOP
@@ -98,7 +152,9 @@ BEGIN
                 PERFORM top_up(v_u, 1000);
             END IF;
             FOR k IN 1 .. 1 + (random() < 0.3)::int LOOP
-                IF random() < 0.75 THEN
+                IF random() < 0.55 THEN
+                    v_p := pg_temp.pick(v_cat_games);
+                ELSIF random() < 0.45 THEN
                     v_p := pg_temp.pick(v_games);
                 ELSE
                     v_p := pg_temp.pick(v_all);
@@ -197,7 +253,7 @@ BEGIN
            l.acquired_at + s.n * interval '1 day' + interval '10 hours' + (10 + random() * 300) * interval '1 minute'
       FROM license l
       JOIN product p ON p.product_id = l.product_id AND p.product_type = 'game'
-     CROSS JOIN LATERAL generate_series(1, 1 + floor(random() * 4)::int) AS s(n)
+     CROSS JOIN LATERAL generate_series(1, 1 + (l.license_id % 3)::int) AS s(n)
      WHERE l.status = 'active' AND l.acquired_at < now() - interval '15 days'
        AND l.user_id <> v_idil
        AND (l.license_id * 7919) % 100 < 35;
@@ -249,6 +305,9 @@ BEGIN
     PERFORM ban_user(1, user_id) FROM (SELECT user_id FROM app_user ORDER BY user_id DESC LIMIT 50) u;
 END $$;
 
+CREATE TEMP TABLE seed_catalog AS SELECT product_id FROM product;
+\echo '   products'
+SELECT pg_temp.seed_products(300);
 \echo '   users'
 SELECT pg_temp.seed_users(5000);
 SELECT pg_temp.seed_idil();
