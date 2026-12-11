@@ -18,9 +18,7 @@ CREATE TRIGGER wallet_tx_no_truncate
 CREATE FUNCTION trg_wallet_tx_apply() RETURNS trigger
 LANGUAGE plpgsql AS $$
 BEGIN
-    PERFORM set_config('gamevault.ledger', 'on', true);
     UPDATE gamevault.wallet SET balance = balance + NEW.amount WHERE wallet_id = NEW.wallet_id;
-    PERFORM set_config('gamevault.ledger', 'off', true);
     RETURN NULL;
 END $$;
 
@@ -36,8 +34,7 @@ BEGIN
         IF NEW.balance <> 0 THEN
             RAISE EXCEPTION 'a new wallet must start with balance 0' USING ERRCODE = 'GV015';
         END IF;
-    ELSIF NEW.balance IS DISTINCT FROM OLD.balance
-          AND coalesce(current_setting('gamevault.ledger', true), 'off') <> 'on' THEN
+    ELSIF NEW.balance IS DISTINCT FROM OLD.balance AND pg_trigger_depth() < 2 THEN
         RAISE EXCEPTION 'wallet.balance can only change through wallet_tx' USING ERRCODE = 'GV015';
     ELSIF NEW.owner_kind IS DISTINCT FROM OLD.owner_kind
        OR NEW.user_id IS DISTINCT FROM OLD.user_id
