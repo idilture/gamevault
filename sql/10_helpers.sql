@@ -42,6 +42,7 @@ LANGUAGE sql STABLE AS $$ SELECT wallet_id FROM gamevault.wallet WHERE company_i
 CREATE FUNCTION platform_wallet() RETURNS bigint
 LANGUAGE sql STABLE AS $$ SELECT wallet_id FROM gamevault.wallet WHERE owner_kind = 'platform' $$;
 
+-- Locks wallets in ascending wallet_id order and the platform wallet last, so two transactions cannot deadlock
 CREATE FUNCTION lock_wallets(p_wallet_ids bigint[]) RETURNS void
 LANGUAGE plpgsql AS $$
 BEGIN

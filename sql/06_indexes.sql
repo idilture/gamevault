@@ -1,5 +1,6 @@
 SET search_path = gamevault;
 
+-- Only active rows must be unique, so a refunded (revoked) license or a sold listing stays as history
 CREATE UNIQUE INDEX ux_license_one_active ON license (user_id, product_id) WHERE status = 'active';
 CREATE UNIQUE INDEX ux_listing_one_active ON listing (item_id) WHERE status = 'active';
 CREATE UNIQUE INDEX ux_refund_one_open ON refund_req (order_id, line_no) WHERE status <> 'rejected';

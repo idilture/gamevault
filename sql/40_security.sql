@@ -82,6 +82,7 @@ GRANT EXECUTE ON FUNCTION input_problem(text, text, bigint, bigint), error_text(
     normalize_key(text), refund_reason(text), cart_total(bigint), checkout_problem(bigint)
    TO gv_player, gv_publisher, gv_admin;
 
+-- The views the roles can read call these helpers, so the roles need EXECUTE on them
 GRANT EXECUTE ON FUNCTION current_price(bigint, timestamptz), refund_problem(bigint, smallint, timestamptz),
     setting(text), user_age(date, date)
    TO gv_player, gv_publisher, gv_admin;

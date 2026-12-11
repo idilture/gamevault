@@ -41,6 +41,9 @@ SET client_min_messages = warning;
     \timing off
 \endif
 
+\echo '>> Test accounts (test / testtest)'
+\i sql/52_test_accounts.sql
+
 \echo '>> Setup complete. Ledger check (both should be 0):'
 SELECT (SELECT count(*) FROM gamevault.v_ledger_check) AS ledger_mismatches,
        (SELECT count(*) FROM gamevault.v_transfer_check) AS transfer_mismatches;

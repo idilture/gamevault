@@ -13,6 +13,7 @@ CREATE TABLE wallet (
 );
 CREATE UNIQUE INDEX ux_wallet_single_platform ON wallet (owner_kind) WHERE owner_kind = 'platform';
 
+-- Every money movement is a row here; the rows of one operation share transfer_id and sum to zero
 CREATE TABLE wallet_tx (
     tx_id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     transfer_id bigint NOT NULL,

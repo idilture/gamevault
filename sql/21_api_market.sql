@@ -39,6 +39,7 @@ BEGIN
     UPDATE listing SET status = 'cancelled' WHERE listing_id = p_listing_id;
 END $$;
 
+-- Shared market purchase: p_lock = true is Method A (FOR UPDATE row locks), false is Method B (SERIALIZABLE, no locks)
 CREATE FUNCTION buy_listing_core(p_listing_id bigint, p_buyer_id bigint, p_lock boolean) RETURNS bigint
 LANGUAGE plpgsql AS $$
 DECLARE
@@ -110,6 +111,7 @@ BEGIN
     RETURN buy_listing_core(p_listing_id, p_buyer_id, false);
 END $$;
 
+-- Used by the T2 pgbench test: tries a purchase and logs the result code in market_attempt
 CREATE FUNCTION try_buy_listing(p_listing_id bigint, p_buyer_id bigint, p_method text) RETURNS boolean
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = gamevault, pg_temp AS $$
 BEGIN

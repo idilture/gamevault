@@ -315,6 +315,7 @@ SELECT pg_temp.seed_catalog_extras();
 \echo '   friendships'
 SELECT 'SELECT pg_temp.seed_friends(2000)' FROM generate_series(1, 6) \gexec
 \echo '   orders (each batch is its own transaction)'
+-- Procedures are not allowed, so \gexec runs each batch of 2 000 orders in its own transaction
 SELECT 'SELECT pg_temp.seed_orders(2000)' FROM generate_series(1, 26) \gexec
 \echo '   community, sessions, refunds'
 SELECT pg_temp.seed_community();

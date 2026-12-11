@@ -6,9 +6,11 @@ BEGIN
     RAISE EXCEPTION 'wallet_tx is append-only (% not allowed)', TG_OP USING ERRCODE = 'GV015';
 END $$;
 
+-- Trigger 1: ledger rows can never be updated or deleted
 CREATE TRIGGER wallet_tx_no_update_delete
     BEFORE UPDATE OR DELETE ON wallet_tx
     FOR EACH ROW EXECUTE FUNCTION trg_wallet_tx_append_only();
+-- Trigger 2: the ledger table can never be truncated
 CREATE TRIGGER wallet_tx_no_truncate
     BEFORE TRUNCATE ON wallet_tx
     FOR EACH STATEMENT EXECUTE FUNCTION trg_wallet_tx_append_only();
@@ -22,6 +24,7 @@ BEGIN
     RETURN NULL;
 END $$;
 
+-- Trigger 3: each new ledger row is added to its wallet balance
 CREATE TRIGGER wallet_tx_apply
     AFTER INSERT ON wallet_tx
     FOR EACH ROW EXECUTE FUNCTION trg_wallet_tx_apply();
@@ -44,6 +47,7 @@ BEGIN
     RETURN NEW;
 END $$;
 
+-- Trigger 4: a balance cannot be changed directly, only through the ledger
 CREATE TRIGGER wallet_guard
     BEFORE INSERT OR UPDATE ON wallet
     FOR EACH ROW EXECUTE FUNCTION trg_wallet_guard();
@@ -61,6 +65,7 @@ BEGIN
     RETURN NULL;
 END $$;
 
+-- Trigger 5: at commit, the rows of each transfer must sum to zero (top-ups excepted)
 CREATE CONSTRAINT TRIGGER wallet_tx_zero_sum
     AFTER INSERT ON wallet_tx
     DEFERRABLE INITIALLY DEFERRED
@@ -72,6 +77,7 @@ BEGIN
     INSERT INTO gamevault.wallet (owner_kind, user_id) VALUES ('user', NEW.user_id);
     RETURN NULL;
 END $$;
+-- Trigger 6: a new user gets a wallet automatically
 CREATE TRIGGER app_user_open_wallet
     AFTER INSERT ON app_user
     FOR EACH ROW EXECUTE FUNCTION trg_open_user_wallet();
@@ -82,6 +88,7 @@ BEGIN
     INSERT INTO gamevault.wallet (owner_kind, company_id) VALUES ('publisher', NEW.company_id);
     RETURN NULL;
 END $$;
+-- Trigger 7: a new publisher gets a wallet automatically
 CREATE TRIGGER publisher_open_wallet
     AFTER INSERT ON publisher
     FOR EACH ROW EXECUTE FUNCTION trg_open_publisher_wallet();
@@ -107,15 +114,19 @@ BEGIN
     RETURN NULL;
 END $$;
 
+-- Trigger 8: at commit, every product must have a game, dlc or bundle row
 CREATE CONSTRAINT TRIGGER product_total_spec
     AFTER INSERT ON product DEFERRABLE INITIALLY DEFERRED
     FOR EACH ROW EXECUTE FUNCTION trg_product_total();
+-- Trigger 9: same total check when a game row is deleted
 CREATE CONSTRAINT TRIGGER game_total_spec
     AFTER DELETE ON game DEFERRABLE INITIALLY DEFERRED
     FOR EACH ROW EXECUTE FUNCTION trg_product_total();
+-- Trigger 10: same total check when a dlc row is deleted
 CREATE CONSTRAINT TRIGGER dlc_total_spec
     AFTER DELETE ON dlc DEFERRABLE INITIALLY DEFERRED
     FOR EACH ROW EXECUTE FUNCTION trg_product_total();
+-- Trigger 11: same total check when a bundle row is deleted
 CREATE CONSTRAINT TRIGGER bundle_total_spec
     AFTER DELETE ON bundle DEFERRABLE INITIALLY DEFERRED
     FOR EACH ROW EXECUTE FUNCTION trg_product_total();
@@ -140,9 +151,11 @@ BEGIN
     RETURN NULL;
 END $$;
 
+-- Trigger 12: at commit, a bundle must contain at least 2 products
 CREATE CONSTRAINT TRIGGER bundle_min_items
     AFTER INSERT ON bundle DEFERRABLE INITIALLY DEFERRED
     FOR EACH ROW EXECUTE FUNCTION trg_bundle_min_items();
+-- Trigger 13: same check when a product is removed from a bundle
 CREATE CONSTRAINT TRIGGER bundle_item_min_items
     AFTER DELETE ON bundle_item DEFERRABLE INITIALLY DEFERRED
     FOR EACH ROW EXECUTE FUNCTION trg_bundle_min_items();
@@ -161,6 +174,7 @@ BEGIN
     RETURN NEW;
 END $$;
 
+-- Trigger 14: a DLC can be owned only by a user who owns its base game
 CREATE TRIGGER license_dlc_needs_base
     BEFORE INSERT ON license
     FOR EACH ROW EXECUTE FUNCTION trg_license_dlc_needs_base();
@@ -182,6 +196,7 @@ BEGIN
     RETURN NEW;
 END $$;
 
+-- Trigger 15: only a game with an active license can be reviewed; the playtime is copied into the review
 CREATE TRIGGER review_rules
     BEFORE INSERT ON review
     FOR EACH ROW EXECUTE FUNCTION trg_review_rules();
@@ -198,6 +213,7 @@ BEGIN
     RETURN NEW;
 END $$;
 
+-- Trigger 16: an achievement can be unlocked only with an active license of its game
 CREATE TRIGGER unlock_rules
     BEFORE INSERT ON unlock
     FOR EACH ROW EXECUTE FUNCTION trg_unlock_rules();
@@ -213,6 +229,7 @@ BEGIN
     RETURN NEW;
 END $$;
 
+-- Trigger 17: a play session needs an active license of a game
 CREATE TRIGGER session_rules
     BEFORE INSERT ON play_session
     FOR EACH ROW EXECUTE FUNCTION trg_session_rules();

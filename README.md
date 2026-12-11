@@ -43,6 +43,9 @@ Demo accounts:
 | Player | other users (e.g. `berrygamer1`) | `gamevault` |
 | Publisher | company name (e.g. `ConcernedApe`, `Gameloft`) | `publisher123` |
 | Admin | `idil@gamevault.test` | `admin123` |
+| Player | `test` | `testtest` |
+| Publisher | `test` | `testtest` |
+| Admin | `test@mail.com` | `testtest` |
 
 ## Dataset
 
